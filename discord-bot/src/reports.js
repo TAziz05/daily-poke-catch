@@ -68,8 +68,12 @@ export async function reports(env, req, path, { db, game }) {
       method: "POST",
       headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
-    }).then(r => r.ok || r.text().then(t => console.log("report post failed", r.status, t))).catch(e => console.log("report post failed", e));
-    await send;
+    }).then(r => r.ok || r.text().then(t => { console.log("report post failed", r.status, t); return `discord ${r.status}: ${t.slice(0, 160)}`; })).catch(e => `discord error: ${String(e).slice(0, 160)}`);
+    const res = await send;
+    // keep the reason a post didn't go through, so it can be looked up later
+    if (res !== true && row) await D.prepare("UPDATE reports SET resolution = ? WHERE id = ?").bind(String(res), row.id).run();
+  } else if (row) {
+    await D.prepare("UPDATE reports SET resolution = ? WHERE id = ?").bind(env.REPORT_CHANNEL ? "no bot token set" : "no REPORT_CHANNEL set", row.id).run();
   }
   return out({ ok: true });
 }
