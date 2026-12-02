@@ -215,7 +215,7 @@ function results(fresh){
    <div class="row"><button class="btn" id="copy">Copy result</button>${S.mode!=="daily"&&S.mode!=="main"?`<button class="btn ghost" id="again">${S.mode==="where"?"Play 10 more":"Play this set again"}</button>`:""}<button class="btn ghost" id="back">${S.mode==="main"?"Play by difficulty":S.mode==="daily"?"Try another difficulty":S.mode==="where"?"Back to Who's That Pokémon?":"Pick another set"}</button><span class="toast" id="toast"></span></div>${S.mode==="daily"||S.mode==="main"?shareAllBlock():""}`;
   wireShareAll();
   document.getElementById("back").onclick=()=>setView(S.mode==="main"||S.mode==="daily"?"daily":S.mode==="where"?"where":"seasons");
-  const again=document.getElementById("again");if(again)again.onclick=()=>S.mode==="where"?startWhere(S.size,S.filter):startSeason(S.filter,S.size);
+  const again=document.getElementById("again");if(again)again.onclick=()=>S.again?S.again():S.mode==="where"?startWhere(S.size,S.filter):startSeason(S.filter,S.size);
   if(fresh&&total>0&&n===total)celebrate(S.mode==="main"||S.mode==="daily");
   document.getElementById("copy").onclick=()=>copyText(share,"toast",document.getElementById("share"));
 }

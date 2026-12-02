@@ -589,15 +589,20 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
       return `<div class="dex-b ${on?"":"off"} ${gold?"gold":""}" title="${esc(b[1])}"><div class="slot"><svg viewBox="0 0 24 24" style="--b1:${b[3][0]};--b2:${b[3][1]};--b3:${b[3][2]||b[3][1]}">${b[4]}</svg></div>${esc(b[1].replace(" Badge",""))}<span class="pr">${on?(gold?"Gold":`${Math.min(p,GOLD)}/${GOLD} for gold`):`${p}/${EARN}`}</span></div>`}).join("")}</div>
     <h3 class="ach-h">Pokémon</h3>
     <input class="dex-find" type="search" placeholder="Find a Pokémon you've seen, or a number" value="${esc(find)}" aria-label="Search your Pokédex">
-    ${find?"":`<div class="dex-regs">${REG.map((r,g)=>`<button data-g="${g}" aria-pressed="${g===reg}">${r}<small>${byReg[g][0]}/${byReg[g][1]}</small></button>`).join("")}</div>`}
+    ${find?"":`<div class="dex-regs">${REG.map((r,g)=>`<button data-g="${g}" aria-pressed="${g===reg}">${r}<small>${byReg[g][0]}/${byReg[g][1]}</small></button>`).join("")}</div>${(()=>{const k=missingIn(reg).length;return k?`<button class="btn dex-miss" type="button" style="margin:0 0 12px">Play what's missing in ${REG[reg]} (${k>25?"25 of "+k:k})</button>`:`<p style="font-weight:700">You've caught every ${REG[reg]} Pokémon there's a question about!</p>`})()}`}
     <div class="dex-key"><span><b style="color:#e0a92a">★</b> caught in a Daily</span><span><b style="color:#e0331e">✦</b> caught as a shiny</span><span style="color:#b8860b">Gold: mastered (${MASTER}+ catch points)</span></div>
     <div class="dex-grid">${list.map(n=>{const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,m=g&&e[0]>=MASTER,col=pcol(n);
       return `<button class="dex-e ${g?"got":s?"seen":"unk"} ${m?"gold":""}" data-n="${n}" aria-label="${num(n)} ${s?esc(d[0]):"unknown"}"><span class="tags">${g&&e[1]?'<span class="st">★</span>':""}${g&&e[2]?'<span class="sh">✦</span>':""}</span>
        <div class="no">${num(n)}</div><div class="sp">${sprite(g?col:"#5b6380")}</div>${g&&e[2]?`<i class="dex-sh" title="Shiny caught">✦</i>`:""}<div class="nm">${s?esc(d[0]):"???"}</div>${g?`<div class="dex-tt">${typeChips(d[2])}</div>`:""}</button>`}).join("")||`<p>No Pokémon you've seen match that yet.</p>`}</div></div>`;
-   app.querySelectorAll(".dex-regs button").forEach(b=>b.onclick=()=>{reg=+b.dataset.g;render()});
+   app.querySelectorAll(".dex-regs button").forEach(b=>b.onclick=()=>{reg=+b.dataset.g;render()});const dm=app.querySelector(".dex-miss");if(dm)dm.onclick=()=>playMissing(reg);
    const f=app.querySelector(".dex-find");f.oninput=()=>{find=f.value.trim().toLowerCase();const pos=f.selectionStart;render();const g=app.querySelector(".dex-find");g.focus();g.setSelectionRange(pos,pos)};
    app.querySelectorAll(".dex-e").forEach(b=>b.onclick=()=>card(+b.dataset.n));
  }
+ /* one question for each Pokémon in a region you haven't caught yet (up to 25 a round) */
+ function missingIn(g){const by={};for(const q of Q){if(!q.n||!DX[q.n-1]||DX[q.n-1][3]!==g+1||(dex[q.n]&&dex[q.n][0]>0))continue;(by[q.n]=by[q.n]||[]).push(q)}return Object.values(by).map(a=>a[Math.random()*a.length|0])}
+ function playMissing(g){const m=missingIn(g);if(!m.length)return;
+   S={mode:"season",filter:{ch:"all",s:"all"},size:Math.min(25,m.length),title:REG[g]+" · Missing",qs:shuffle(m).slice(0,25).map(q=>withOpts(q)),i:0,marks:[],again:()=>playMissing(g)};
+   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));scrollTo({top:0});question()}
  function card(n){const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,col=pcol(n);
    const o=document.createElement("div");o.className="dex-pop";
    o.innerHTML=`<div class="dex-card" role="dialog" aria-label="${num(n)}"><div style="font:600 14px var(--px,system-ui);color:#7a849c">${num(n)} · ${REG[d[3]-1]}</div>
