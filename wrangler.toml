@@ -8,6 +8,8 @@ compatibility_date = "2026-09-01"
 crons = ["0 * * * *"]
 
 [vars]
+# Private channel where "Report a problem" reports are posted.
+REPORT_CHANNEL = "1577598668809310249"
 SITE_URL = "https://taziz05.github.io/daily-poke-catch"
 
 # The database is created automatically on the first deploy.
