@@ -173,19 +173,24 @@ function wireShareAll(){const b=document.getElementById("copy-all");if(b)b.oncli
 const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function confetti(ms=2600,count=170){
   if(REDUCED)return;
-  const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
-  const x=c.getContext("2d"),dpr=window.devicePixelRatio||1;
-  const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
-  const cols=["#ffcb05","#2f6fe4","#e3350d","#7d3cc8","#2f9e57","#ffffff","#ff8a3d"];
-  const P=Array.from({length:count},()=>({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35+Math.random()*40,
+  const phone=innerWidth<700;count=Math.round(count*(phone?.4:.75));
+  // one canvas at a time: a second burst just adds pieces to the one already falling
+  const C=confetti.live;if(C){C.add(count);C.until=Math.max(C.until,performance.now()+ms);return}
+  const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);document.body.classList.add("confetti-on");
+  const x=c.getContext("2d"),dpr=phone?1:Math.min(1.25,window.devicePixelRatio||1);
+  const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr};size();addEventListener("resize",size);
+  const cols=["#ffcb05","#2f6fe4","#e3350d","#7d3cc8","#2f9e57","#ffffff","#ff8a3d"];const P=[];
+  const add=n=>{for(let k=0;k<n;k++)P.push({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35+Math.random()*40,
     vx:(Math.random()-.5)*11,vy:-(7+Math.random()*9),w:6+Math.random()*7,h:9+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.35,
-    c:cols[Math.random()*cols.length|0],round:Math.random()<.35}));
-  const t0=performance.now();
-  (function frame(t){const el=t-t0;x.clearRect(0,0,innerWidth,innerHeight);
-    for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
-      x.save();x.globalAlpha=Math.max(0,1-Math.max(0,el-ms+700)/700);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
-      if(p.round){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
-    if(el<ms)requestAnimationFrame(frame);else{removeEventListener("resize",size);c.remove()}})(t0);
+    c:Math.random()*cols.length|0,round:Math.random()<.25})};add(count);
+  const st=confetti.live={add,until:performance.now()+ms};let last=performance.now();
+  (function frame(t){const dt=Math.min(3,(t-last)/16.67);last=t;const left=st.until-t;
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.globalAlpha=Math.max(0,Math.min(1,left/700));
+    let live=0;for(let ci=0;ci<cols.length;ci++){x.fillStyle=cols[ci];
+      for(const p of P){if(p.c!==ci||p.y>innerHeight+40)continue;live++;p.vy+=.28*dt;p.vx*=Math.pow(.99,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+        const co=Math.cos(p.r),si=Math.sin(p.r);x.setTransform(dpr*co,dpr*si,-dpr*si,dpr*co,dpr*p.x,dpr*p.y);
+        if(p.round)x.fillRect(-p.w/3,-p.w/3,p.w/1.5,p.w/1.5);else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)))}}
+    if(live&&left>0)requestAnimationFrame(frame);else{removeEventListener("resize",size);c.remove();confetti.live=null;document.body.classList.remove("confetti-on")}})(last);
 }
 const allPerfectToday=()=>["main","e","m","h","x"].every(k=>{const d=store.get(keyFor(k));return d&&d.marks&&d.marks.length&&d.marks.every(Boolean)});
 function victory(){

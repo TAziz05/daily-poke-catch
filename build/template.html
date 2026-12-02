@@ -134,6 +134,10 @@ footer a{color:#fff}
 @keyframes vrIn{from{opacity:0}to{opacity:1}}
 @keyframes vrPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.vr,.vr-title{animation:none}*{transition:none!important}}
+
+body.confetti-on .fn-clouds,body.confetti-on .pk-grass,body.confetti-on .ev-aurora{animation-play-state:paused!important}
+
+html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
 </style>
 
 <div class="wrap">
@@ -329,19 +333,24 @@ function wireShareAll(){const b=document.getElementById("copy-all");if(b)b.oncli
 const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function confetti(ms=2600,count=170){
   if(REDUCED)return;
-  const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
-  const x=c.getContext("2d"),dpr=window.devicePixelRatio||1;
-  const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
-  const cols=["#ffcb05","#2f6fe4","#e3350d","#7d3cc8","#2f9e57","#ffffff","#ff8a3d"];
-  const P=Array.from({length:count},()=>({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35+Math.random()*40,
+  const phone=innerWidth<700;count=Math.round(count*(phone?.4:.75));
+  // one canvas at a time: a second burst just adds pieces to the one already falling
+  const C=confetti.live;if(C){C.add(count);C.until=Math.max(C.until,performance.now()+ms);return}
+  const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);document.body.classList.add("confetti-on");
+  const x=c.getContext("2d"),dpr=phone?1:Math.min(1.25,window.devicePixelRatio||1);
+  const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr};size();addEventListener("resize",size);
+  const cols=["#ffcb05","#2f6fe4","#e3350d","#7d3cc8","#2f9e57","#ffffff","#ff8a3d"];const P=[];
+  const add=n=>{for(let k=0;k<n;k++)P.push({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35+Math.random()*40,
     vx:(Math.random()-.5)*11,vy:-(7+Math.random()*9),w:6+Math.random()*7,h:9+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.35,
-    c:cols[Math.random()*cols.length|0],round:Math.random()<.35}));
-  const t0=performance.now();
-  (function frame(t){const el=t-t0;x.clearRect(0,0,innerWidth,innerHeight);
-    for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
-      x.save();x.globalAlpha=Math.max(0,1-Math.max(0,el-ms+700)/700);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
-      if(p.round){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
-    if(el<ms)requestAnimationFrame(frame);else{removeEventListener("resize",size);c.remove()}})(t0);
+    c:Math.random()*cols.length|0,round:Math.random()<.25})};add(count);
+  const st=confetti.live={add,until:performance.now()+ms};let last=performance.now();
+  (function frame(t){const dt=Math.min(3,(t-last)/16.67);last=t;const left=st.until-t;
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.globalAlpha=Math.max(0,Math.min(1,left/700));
+    let live=0;for(let ci=0;ci<cols.length;ci++){x.fillStyle=cols[ci];
+      for(const p of P){if(p.c!==ci||p.y>innerHeight+40)continue;live++;p.vy+=.28*dt;p.vx*=Math.pow(.99,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+        const co=Math.cos(p.r),si=Math.sin(p.r);x.setTransform(dpr*co,dpr*si,-dpr*si,dpr*co,dpr*p.x,dpr*p.y);
+        if(p.round)x.fillRect(-p.w/3,-p.w/3,p.w/1.5,p.w/1.5);else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)))}}
+    if(live&&left>0)requestAnimationFrame(frame);else{removeEventListener("resize",size);c.remove();confetti.live=null;document.body.classList.remove("confetti-on")}})(last);
 }
 const allPerfectToday=()=>["main","e","m","h","x"].every(k=>{const d=store.get(keyFor(k));return d&&d.marks&&d.marks.length&&d.marks.every(Boolean)});
 function victory(){
@@ -1342,7 +1351,7 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
    <rect x="12" y="16" width="3" height="3" fill="#e8384f"/><rect x="25" y="13" width="3" height="3" fill="#e8384f"/><rect x="30" y="21" width="3" height="3" fill="#e8384f"/><rect x="17" y="23" width="3" height="3" fill="#e8384f"/></svg>`;
  document.body.appendChild(bush);let shakes=0;
  // the bush only grows in now and then, and is gone again after a few minutes
- const growBush=()=>{if(bush.classList.contains("on")||document.visibilityState!=="visible")return;bush.style.left=4+Math.random()*16+"vw";bush.classList.add("on");setTimeout(()=>bush.classList.remove("on"),200000)};
+ const growBush=()=>{if(bush.classList.contains("on")||document.visibilityState!=="visible")return;bush.style.left=4+Math.random()*16+"vw";delete bush.dataset.picked;shakes=0;bush.classList.add("on");setTimeout(()=>bush.classList.remove("on"),200000)};
  (function bushLoop(first){setTimeout(()=>{if(Math.random()<(first?.35:.25))growBush();bushLoop()},first?20000+Math.random()*40000:240000+Math.random()*120000)})(true);
  window.__bush=growBush;
  // a flock of birds now and then by day
@@ -1392,12 +1401,12 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
  document.addEventListener("click",e=>{
    if(e.target.closest("button,a,input,select,textarea,label,.panel,.tabs,.egg-dlg,.emblem,#date"))return;
    const hit=(el,p)=>{const r=el.getBoundingClientRect();return r.width&&e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p};
-   if(bush.classList.contains("on")&&hit(bush,8)){e.stopImmediatePropagation();shakes++;window.SND&&SND.play("rustle");
+   if(bush.classList.contains("on")&&!bush.dataset.picked&&hit(bush,8)){e.stopImmediatePropagation();shakes++;window.SND&&SND.play("rustle");
      bush.animate([{transform:"rotate(0)"},{transform:"rotate(-6deg)"},{transform:"rotate(6deg)"},{transform:"rotate(0)"}],{duration:R?10:360});
      if(shakes%3===0){const r=bush.getBoundingClientRect();window.SND&&SND.play("berry");
        for(let k=0;k<4;k++){const b=document.createElement("i");b.className="pk-berry";b.style.left=r.left+14+k*16+"px";b.style.top=r.top+18+"px";document.body.appendChild(b);
          b.animate([{transform:"translate(0,0)"},{transform:`translate(${(k-1.5)*18}px,${r.height-10}px)`,offset:.6},{transform:`translate(${(k-1.5)*26}px,${r.height-18}px)`,offset:.8},{transform:`translate(${(k-1.5)*30}px,${r.height-10}px)`,opacity:0}],{duration:R?10:1500,easing:"ease-in"}).onfinish=()=>b.remove()}
-       say("Berry Picker","A few berries fell out of the bush. Any wild question would love one.");secret("berries");setTimeout(()=>bush.classList.remove("on"),1600)}return}
+       bush.dataset.picked="1";window.__berryBoost&&window.__berryBoost();say("Berry Picker","A few berries fell out of the bush. Any wild question would love one.");secret("berries");setTimeout(()=>bush.classList.remove("on"),1600)}return}
    if(cap.classList.contains("peek")&&hit(cap,10)){e.stopImmediatePropagation();cap.classList.remove("peek");window.SND&&SND.play("cap");
      const c=cap.cloneNode(true);c.classList.add("peek");document.body.appendChild(c);
      c.animate([{transform:"translateY(0) rotate(0)"},{transform:"translateY(-160px) rotate(720deg)",offset:.6},{transform:"translateY(-120px) rotate(720deg)",opacity:0}],{duration:R?10:1200,easing:"ease-out"}).onfinish=()=>c.remove();
@@ -1506,6 +1515,7 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
 .dex-b .pr{display:block;font-size:11px;opacity:.75;margin-top:2px}
 @media (max-width:480px){.dex-case{grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}.dex-b .slot{width:52px;height:52px}.dex-b svg{width:36px;height:36px}.dex-b{font-size:11px}.dex-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
 .dex-pop{position:fixed;inset:0;z-index:1300;background:rgba(10,16,40,.55);display:grid;place-items:center;padding:16px}
+.dex-sh{position:absolute;top:5px;right:7px;font-style:normal;color:#d4a514;font-size:14px}.dex-form{display:flex;gap:6px;justify-content:center;margin:4px 0 2px}.dex-form button{font:600 13px var(--px,system-ui);border:2px solid #1d2a4d;background:#fff;color:#1d2a4d;border-radius:8px;padding:4px 10px;cursor:pointer}.dex-form button[aria-pressed=true]{background:#1d2a4d;color:#fff}.dex-form button:disabled{opacity:.45;cursor:default}
 .dex-candy{width:30px;height:16px;vertical-align:-3px;margin-right:6px}
 .dex-card{background:#fffdf3;border:4px solid #1d2a4d;border-radius:14px;max-width:340px;width:100%;padding:16px 18px;text-align:center;color:#1d2440}
 .dex-card .sp{width:96px;height:96px;margin:4px auto}.dex-card h3{margin:2px 0;font:400 24px 'Lilita One',var(--px,system-ui)}
@@ -1521,6 +1531,10 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
  const pdx=nm=>`https://www.pokemon.com/us/pokedex/${slug(nm)}`,bulba=nm=>`https://bulbapedia.bulbagarden.net/wiki/${encodeURIComponent(nm.replace(/ /g,"_"))}_(Pok%C3%A9mon)`;
  const links=nm=>`<div class="dex-links"><a href="${pdx(nm)}" target="_blank" rel="noopener">See it on the Pokédex ↗</a><a href="${bulba(nm)}" target="_blank" rel="noopener">Bulbapedia ↗</a></div>`;
  window.__dexLink=q=>{const full=QBYID[q.id]||q,n=full.n;if(!n||!DX[n-1])return"";const nm=DX[n-1][0];return `<a class="dex-link" href="${pdx(nm)}" target="_blank" rel="noopener">See ${esc(nm)} on the Pokédex ↗</a>`};
+ const PCOL="55588822255930033373337700002227776630667722888773300023333222333444555223330066443339977777774008888603333677446232288376580833822732086223371200223765550002223333885872206699559605223565270082271164120470746748021338833648874112248397360866032545985555888222443989075555333229099922353934036220324677144428500047557822208317335555229108428831754436451111529244222226462922223248228508555333222333338822255224455000933677777733714407755366172221223377225222991464208955273894198062973910221590555888222333447755882266444112222244644322282050848555553388858808110220055444477755529999639249999600444449222391155099288307855883983384222992455291340975558882223388811933999339994233366992233332200382265047774333322772856733338882221113345279800332223355667711667775994433144328406954440687229798915911447749044555949222332272083355995500111555552337788327766666743997499079942700552529555287445059154335416555888922449544000990355553338820510344433018553500666989224456229969942643301764484484205444303938598225555111595304227",PHEX=["#f2c935","#3b3b45","#3d7fd6","#9a6a3a","#9aa0ab","#4fa356","#f08bb4","#8a5cc4","#e0443a","#dfe2ea"];/* official Pokédex colour of each species (from PokeAPI) */
+ const pcol=n=>PHEX[+PCOL[n-1]]||"#5b8f5a";
+ const SCOL="73a4317ba431a4d54affde29dea429837b947ba4e6b4b4f6d5b4f6eeac29c55a18ffeeeeffb40083bd29fcfcff8b8b10f6ffacffd452c5c56ab45229ffd500b4bd20acac39d5b420ffc531f67b208bb441bd0820e6bdeecd94c56a7b2994a4cd837bbd398bcdffdedeffdedeeeee39bdb4cdf6cdeeffffff6a9c29e6737b94c531527b20ee8b31ff8339ee8b318b6aac90b1f3b4ac73bd7352ffcd83eecd839cdee66ab4ffa4b473de9c6af6f6b4d6bd9473acff4fb9fc6a8b4afff683e6b441ffd500bdb47b94bd736a8b295a3900bdee31a4945ac5b4e69cace6d59400bd8300c59c7b4a94ee9c9cacc58ba4836abdc5b494332d2deee6a4739420738b10d5d5cdf6f6e66294417bac5ade7b002962aca4e6ff835a737a7a9b839439e6b4c5ee94b4b49c296a73310052fff0f0f0ffee10c562394a62316a9c4194ac29c5d562c5bd29b47bb47bb4aca4624aa49c7bffeecd20a4209c8b7b108b8b5252a4fcfcfbf6fff6838b73315a8b1052735abd31ff7bb4c57300db4150948bcde6ee4affde00bd18396a319c73cdffaca49ce694e6c5ee4afff694bd7b9ca48362ac6ac58be610b4e641b473b4f6e6acacd5ffd59400ee6239ffffffde83c5527b31dedede9cdefff6ff62ffbd8bf6f608de0000ff5a00f6de836ae6ac5aeec54adec5ffd583ffeedeeed541bd6a10f6f694ff9c008bb4eeb429acffb4f6c5ff31a46abdffd500f6b4d5ffbdf6f6bd94ffffffa4d539292929ffcdffffb4c5f8f8f8e65a9c94ff94fedd00cde65a73c5ff6ac518e673c5f7d6f2cd3983ffde00f6cd62e6ffffd59ca4cd73de7bd53952525aa4317bde73ac8ba441296abdbd52a4ffd508835220b69c43f6e67b737bcd947b39c8c8e9bd9494dea4e694a420eec54ae683deee9cc562ac6a73bd0083837bc562bdbdd5ace6ee7373e6ffd5aceeac8341ffffffa4ace6c5b49c4a6aac627bf6a46ac5d9faffac5a206294ffc5ee29fff6a4d5d5bdd4d4c5ffff94e6de39ee8b0094acd5ffd5d5ffa439cd94629cc5ffcdee10a46ad5e6d594deeeffffc500ffdee68bdebd5aac83a4deeeffe662ffc55a832008cd83f6de7bee7b2094cd9c62623900cd6231decdb4a4528bf6eec56a3173c5ff8394520883d5c541839462a49cacac9c7b5a739c3129087352188362ffffffffde834aa4cdfffffffff6ff7383ac7bd573ffd59cac3920eea4f6eed583947b6afff683ffffffeebd83f6ace68352a4c59cc5ffee7ba4739452a441c59c52d55a29ff735a735231b45a83ffffffd5d5b4297b73f6def69cb4ff4183b4dea431cd3929ffeea44a4a524a4a4ab4de528bbdff7bacf6eebd29ac18acbd94e6eee6ffbda46273738bbdaca4f6c5ac41414ae6d5a47bac9cee7b41acde73f6c56aeed583ffffffbcbcd4dee6ee394152c5ac62deb418e6c50039415acd6a83de6a08eee62074666abd6210de839c6a6a83732929c59cc5ffdea4debde65a947320737329627b830000a429297bac00cdffcddebdeee67bd5302727292939fff6bdd58be6e6acf69410bd4a9c5affc531cdb48beeb4005ad54ab4d5b4b46a417b73837b7383736a7b6a39184acdff62bd8bcdcde6209c7bb439bd73625a4a524aeec54ac5c54183cdb48bbd738bbd73f6ee9cf65a7be6394131acbd207b94085262624131624131624131deb45ac5a452ffeeacffbd41ffd5524a4a624a4a62a4de52ffffffbc41518b8373395a8b41628b5273414f7344eeee73ff834aac2d18f6f6f6e6d531fafad0ff9473415a7bff948b6a5a39c53983ffee6adecd08bd947bf6aca4a4a43194317bb47bc5b47bc5f6f662bd1852bd1852316a31316a31bdac5affd5deffd5f6314a7b52a4b41883c53129a45a6a9c4183dee6ee7b527383e6dea4eed594b420206a181873c5cd73c5cdcdde625a4a315a4a310083acffffffffffffdeac5ab6b2baf6f662bdbda439b431f6ac20fa838fd5d59cee208bf6d594e6ffff7bb4eea4b420e6c5d5e6cdf6e64a5a203959fffffff6bd8bf7b362ff6a7beebd62086a7bffdeeed5cdb45a628331292052acc573ded573ded529104a62debdfff68bffffff009c9cf7ffde427b9cefce31efa521292929ffffef52d6bd1839635a4a4a943962f6de9c9c9c9cf6bd4152628373203152b431187352ff8320ee294118debd5a73d5eee6839c73cdb4bdbd4a834a5a41293152736241736a418b5a418b5a418bc5eea4623110313131b44162a47bb4d5c583d5c5838b8b83ffdebd62626220a48bdeeed5d5f6ee6abd94b4d500deff089452316252839c0000f7f7c6fff6eeeee67bd5ee7b7bc552cdcd4a735a396a5231e68b9c7b314a9ccd4173736a625a52202020202020c5e65a4a4a8339396a62cdbd527ba4ffe66a10a494294a6a948b83624a4a62626adea4accdbd8bffffff41415a4141735ab4ac5ab4ac8b9cd5ffb4bdffffffffffffffffffffffffffeebdb46a20ffffff08ac94cdcdb4fff6e6d5cdac7bdec5d5e6ffdec5eedee652ffd552b4bdcdcdc573d5c58b9c9473d5c58beeffff2973b431a4739cbdbdc59c8bc5bdb4524a39313929c5b4725252526a6a6ac5a4f6cdddff528bc5deded5838383d4b383eeeecde6dee618731094bdbda4bdbd4152bddedec5524a42f6eed56a52416a4a415141425a5252debdac625a52625a52625a52ffffffeebd18186ab4bda473ee8ba44a417bffffffffffff2a322f6b412acdd5ff202020a4f6c5d5414ab8413bb8413b62944fd9d9d9d195e5663f738fb7bf1d448b525257b2b2b2ecf0ec624141e8d157e5b27ed2d2d27676764a4a4ab29377cc3b4cd94c4cd94c4c836bb3e9ceb3b4e550ffffd9996b5c5b5969f2c2daf1d96ad9415adb3d50e4c93eb88ae5b88ae5ffd9b2b36b47f8f8f8bf994c6c7795c2c8d6a65b93874179ff8359e849434f4f4f5151514c94c43d5eb6e9fdf1e9fdf1f5f5ff525252b36b4765656affffa6ffffa6f6f6af545449d9d9d9d9d9d9575757a870c4b3eaf8bff4ff3a353777db93e5e5e5aaaaaaeeeeee8c7d8cffec8cffe14c9df2c8f8f8f81d88a7e5e5e5f26b30f135214358bf8a8ae5f8f8f8404040546152404040c48379ba665aff9580dd3c3cfdfdfdf26353f8f8f8726767f8f8f8f8f8f892cae4c7b3a7f1f1c0e96ba0d77188df95131e4980ebebecb7d7e669bf94a3cc52f7967d97b371cdc5cacdc5caffc44c4d4d4de55c8adfa0efdfa0efe5b045e0bed5706741e7ebeaeae8ea8a8a998a8a9936b35fcfbe9afaefc9b4786b96beddcd8a30f8f8f8e5e5e5e8382feeeeeed82838e0fd3ee2da08cad500292b2d282b2b292c2b292b2c169fdae8a61ef52640831d2fdcd2b6ff2d32d7d7d7f3f7f6d4e6dbfdfdfdf3f3f3262a6fd1d8d8747778f9f9f93c4544d6c21b0f30c5f9f9f9fea65059544eb8d751e9de405f2b35f5f4edb3baafb3baaf8ebdc56ca0c8e95f92a77880d9b49b4a4f555050388484844e46aca8aad97578cfafa69bafa69b81a4a5fcf8e9563c3d45392d49e96231573df7da11654359445e632d2c2f58707c51b947ccb46839a45fc1bfa8656d61bb560b717593717593d3447bae4f6fff583925585b98a6cdba9a99fc9ee0fc9ee0ead4d0ead4d0e9d2cf56a3c95586c9dcd6decb1a59cf8f44f9f2fca6cb6b604d6929294af5f2f3939793b6886e59625ce3f2c8dae5da626860edbbed44637e6c6c6ccb8e3a253f2cedf3f2acb7b9d6d6d6d6d6d6b5c1b8308b867eb2b048a9b034bdd6ee51c24f1046d2cdb98d8c8e4b4d4ee5ee1a5c8bb5eeeef2d05a82007766eeedd54d3d3e998275bc54e9cec067c8c18affffffd3e7ba3c7a6a304d45fff8dee87e90b2b28a87efe491ebe09da5fafbb3c8f5bbccb5473fc45188e6db4ca39d24eb767cee999ded7278fafafafafafad9a379eba588eca6465a964d4ca748589d2f96655dc38d74f0af6e292929e23c1b645aa373685dd0d2168d526bffcd37ab8bc9a492b07d79767f7f605048383a3020e0dbc85e1738f2f1ced9d89329516bf9f857e310fbf0e262f5f5f5f266aaf0e1e8a65f53f1c0415155cff3e9e97f82e07f82e0f5d16e3930439896706ec4cc87adf000b4c4edd466c2b78afabbc290999d45444fbbbdbab5b7b9fd692fa2aaca5049602d2d2fdebd391e1e1e573531f7cbf48fff8f9cc257fac04d312a2a9da3a5bbbbc0fcd216f25cb1ffa239b8b3bc8cb0b581c7c54d6a6fe4c15bf1ce47494c43997e67486863414f5ea32824c6c6ca726e89c3b9cc4564ffc5c8cbffd21620480de6e2d1cc703b7a685830317a61a71b95a3ac83ab4adba45cebd83ba6a6a5c7cad000d9f8494949";/* main colour of each official shiny sprite */
+ const scol=n=>"#"+(SCOL.substr((n-1)*6,6)||"e0a92a");
  const typeChips=t=>t.split("/").map(x=>`<i style="background:${TC[x]||"#888"}">${x}</i>`).join("");
  let reg=0,find="";
  function render(){
@@ -1538,21 +1552,22 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
     <input class="dex-find" type="search" placeholder="Find a Pokémon you've seen, or a number" value="${esc(find)}" aria-label="Search your Pokédex">
     ${find?"":`<div class="dex-regs">${REG.map((r,g)=>`<button data-g="${g}" aria-pressed="${g===reg}">${r}<small>${byReg[g][0]}/${byReg[g][1]}</small></button>`).join("")}</div>`}
     <div class="dex-key"><span><b style="color:#e0a92a">★</b> caught in a Daily</span><span><b style="color:#e0331e">✦</b> caught as a shiny</span><span style="color:#b8860b">Gold: mastered (${MASTER}+ catch points)</span></div>
-    <div class="dex-grid">${list.map(n=>{const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,m=g&&e[0]>=MASTER,col=TC[d[2].split("/")[0]]||"#5b8f5a";
+    <div class="dex-grid">${list.map(n=>{const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,m=g&&e[0]>=MASTER,col=pcol(n);
       return `<button class="dex-e ${g?"got":s?"seen":"unk"} ${m?"gold":""}" data-n="${n}" aria-label="${num(n)} ${s?esc(d[0]):"unknown"}"><span class="tags">${g&&e[1]?'<span class="st">★</span>':""}${g&&e[2]?'<span class="sh">✦</span>':""}</span>
-       <div class="no">${num(n)}</div><div class="sp">${sprite(g?(e[2]?"#e0a92a":col):"#5b6380")}</div><div class="nm">${s?esc(d[0]):"???"}</div>${g?`<div class="dex-tt">${typeChips(d[2])}</div>`:""}</button>`}).join("")||`<p>No Pokémon you've seen match that yet.</p>`}</div></div>`;
+       <div class="no">${num(n)}</div><div class="sp">${sprite(g?col:"#5b6380")}</div>${g&&e[2]?`<i class="dex-sh" title="Shiny caught">✦</i>`:""}<div class="nm">${s?esc(d[0]):"???"}</div>${g?`<div class="dex-tt">${typeChips(d[2])}</div>`:""}</button>`}).join("")||`<p>No Pokémon you've seen match that yet.</p>`}</div></div>`;
    app.querySelectorAll(".dex-regs button").forEach(b=>b.onclick=()=>{reg=+b.dataset.g;render()});
    const f=app.querySelector(".dex-find");f.oninput=()=>{find=f.value.trim().toLowerCase();const pos=f.selectionStart;render();const g=app.querySelector(".dex-find");g.focus();g.setSelectionRange(pos,pos)};
    app.querySelectorAll(".dex-e").forEach(b=>b.onclick=()=>card(+b.dataset.n));
  }
- function card(n){const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,col=TC[d[2].split("/")[0]]||"#5b8f5a";
+ function card(n){const d=DX[n-1],e=dex[n],g=e&&e[0]>0,s=!!e,col=pcol(n);
    const o=document.createElement("div");o.className="dex-pop";
    o.innerHTML=`<div class="dex-card" role="dialog" aria-label="${num(n)}"><div style="font:600 14px var(--px,system-ui);color:#7a849c">${num(n)} · ${REG[d[3]-1]}</div>
-    <div class="sp">${sprite(g?(e[2]?"#e0a92a":col):"#5b6380")}</div><h3>${s?esc(d[0]):"???"}</h3>
-    ${g?`<div class="dex-tt" style="margin:6px 0">${typeChips(d[2])}</div><p>The ${esc(d[1])} · Generation ${d[3]}</p><div class="dex-weak"><b>Weak to</b>${weak(d[2]).map(([a,m])=>`<i style="background:${TC[a]||"#888"}">${a}${m>2?" ×4":""}</i>`).join("")}</div><p>${e[0]} catch point${e[0]>1?"s":""}${e[0]<MASTER?` (${MASTER} to master)`:" · Mastered"}${e[1]?" · ★ Daily catch":""}${e[2]?" · ✦ Shiny":""}</p>${e[3]?`<p style="font-size:13px;color:#7a849c">First caught ${esc(e[3])}</p>`:""}`
+    <div class="sp">${sprite(g?col:"#5b6380")}</div>${g?`<div class="dex-form" role="group" aria-label="Form"><button type="button" data-f="n" aria-pressed="true">Normal</button><button type="button" data-f="s" aria-pressed="false"${e[2]?"":" disabled title=\"Catch it as a shiny to unlock\""}>✦ Shiny${e[2]?"":" 🔒"}</button></div>`:""}<h3>${s?esc(d[0]):"???"}</h3>
+    ${g?`<div class="dex-tt" style="margin:6px 0">${typeChips(d[2])}</div><p>The ${esc(d[1])} · Generation ${d[3]}</p><div class="dex-weak"><b>Weak to</b>${weak(d[2]).map(([a,m])=>`<i style="background:${TC[a]||"#888"}">${a}${m>2?" ×4":""}</i>`).join("")}</div><p>${e[0]} catch point${e[0]>1?"s":""}${e[0]>=MASTER?" · Mastered":""}${e[1]?" · ★ Daily catch":""}${e[2]?" · ✦ Shiny":""}</p>${e[3]?`<p style="font-size:13px;color:#7a849c">First caught ${esc(e[3])}</p>`:""}`
       :s?`<p>Seen, but it broke free. Catch it by answering a question about it right.</p>`:`<p>Not seen yet. Keep playing to find it, or try Endless for more chances.</p>`}
     ${s?links(d[0]):""}<button class="btn" type="button">Close</button></div>`;
-   document.body.appendChild(o);const close=()=>o.remove();o.onclick=ev=>{if(ev.target===o)close()};o.querySelector(".btn").onclick=close}
+   document.body.appendChild(o);const close=()=>o.remove();o.onclick=ev=>{if(ev.target===o)close()};o.querySelector(".btn").onclick=close;
+   o.querySelectorAll(".dex-form button").forEach(b=>b.onclick=()=>{if(b.disabled)return;o.querySelectorAll(".dex-form button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));o.querySelector(".dex-card .sp").innerHTML=sprite(b.dataset.f==="s"?scol(n):col)})}
  const tab=document.createElement("button");tab.className="tab";tab.setAttribute("role","tab");tab.id="tab-dex";tab.dataset.v="dex";tab.textContent="Pokédex";
  const achT=document.getElementById("tab-ach");achT?achT.before(tab):document.querySelector(".tabs").appendChild(tab);
  tab.onclick=()=>{S=null;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b===tab)));find="";render();scrollTo({top:0})};
