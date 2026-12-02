@@ -1,6 +1,7 @@
 // Daily Poké Catch for Discord: slash-command bot + Activity, on one Cloudflare Worker.
 // Questions come from the website's daily/YYYY-MM.json files, so the bot, the Activity
 // and the website all serve the same Daily Catch each day (America/New_York date).
+import { reports } from "./reports.js";
 import ACTIVITY_JS from "./activity-bundle.js";
 import { GAME, mergeKeys, achievementsEmbed, compareEmbed } from "./progress.js";
 import { twitch, twitchCleanup } from "./twitch.js";
@@ -524,6 +525,7 @@ export default {
         return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;padding:20px"><h2>Daily Poké Catch bot status</h2>${lines.map(([t, ok]) => `<p>${ok ? "✅" : "❌"} ${t}</p>`).join("")}${pk && !/^[0-9a-f]{64}$/i.test(pk) ? `<p>Your public key is ${pk.length} characters long. It should be exactly 64.</p>` : ""}`, { headers: { "content-type": "text/html; charset=utf-8" } });
       }
       if (path.startsWith("/twitch/")) return await twitch(env, req, path, ctx, SITE(env));
+      if (path.startsWith("/report/")) return await reports(env, req, path, { db, game: "Daily Poké Catch" });
       if (path.startsWith("/stats/")) return await dailyStats(env, req, path, { db, day: nyDay(), questions: dayQuestions });
       if (path.startsWith("/api/")) return await api(env, req, path, ctx);
       if (path === "/activity.js") return new Response(ACTIVITY_JS, { headers: { "content-type": "text/javascript", "cache-control": "max-age=300" } });

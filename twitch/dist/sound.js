@@ -344,3 +344,30 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const wrap=(o,mode)=>{const w=window[o];if(w&&w.collect&&!w.collect.__l){const f=w.collect;w.collect=function(q){log(mode,q,true);return f.apply(this,arguments)};w.collect.__l=1}};
  wrap("__locker","crate");wrap("__dex","grass");
 })();
+/* report a problem: flag a question from its answer, or report a bug from the footer */
+(()=>{if(typeof QBYID==="undefined"||!document.getElementById("syncBtn"))return;
+ const API=location.hostname.endsWith("discordsays.com")?"":"https://daily-poke-catch-bot.towfiq-aziz11.workers.dev",P="pokecatch";
+ const REASONS={question:[["wrong","The answer is wrong"],["two","More than one answer is right"],["outdated","It's out of date"],["typo","Typo or unclear wording"],["link","The source link is broken"],["other","Something else"]],bug:[["bug","Something's broken"],["other","Something else"]]};
+ const dev=()=>{let d=localStorage.getItem(P+":dev");if(!d){d=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem(P+":dev",d)}catch(e){}}return d};
+ const esc2=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function open(kind,q){
+  const o=document.createElement("div");o.className="rep-pop";
+  o.innerHTML=`<form class="rep-card" role="dialog" aria-label="Report a problem"><h3>${kind==="bug"?"Report a problem":"Report this question"}</h3>
+   ${q?`<p class="rep-q">${esc2(q.q)}</p>`:`<p class="rep-q">Spotted a bug or something that looks off? Tell us what happened.</p>`}
+   <div class="rep-rs">${REASONS[kind].map(([k,t],i)=>`<label><input type="radio" name="r" value="${k}"${i?"":" checked"}> ${t}</label>`).join("")}</div>
+   <textarea maxlength="500" placeholder="${kind==="bug"?"What happened? What were you doing?":"Optional: what should it say instead? A link helps."}"></textarea>
+   <p class="rep-fine">Sends the question, your note and basic device info (no name). See the privacy page.</p>
+   <div class="rep-row"><button class="btn" type="submit">Send</button><button class="btn ghost" type="button" data-x>Cancel</button></div><p class="rep-msg" role="status"></p></form>`;
+  document.body.appendChild(o);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};o.querySelector("[data-x]").onclick=close;
+  o.querySelector("form").onsubmit=async e=>{e.preventDefault();const b=o.querySelector("[type=submit]"),msg=o.querySelector(".rep-msg");b.disabled=true;msg.textContent="Sending…";
+   const ver=(document.querySelector(".ver summary span")||{}).textContent||"",tab=document.querySelector('.tab[aria-selected="true"]');
+   const body={kind,dev:dev(),reason:o.querySelector("input[name=r]:checked").value,note:o.querySelector("textarea").value,version:ver.split(" ")[0],
+    mode:typeof S!=="undefined"&&S?S.mode+(S.t?"-"+S.t:""):"",page:tab?tab.textContent:"",device:navigator.userAgent.slice(0,120),screen:innerWidth+"×"+innerHeight};
+   if(q)Object.assign(body,{qid:q.id,q:q.q,a:q.a,src:typeof q.s==="string"?q.s:""});
+   try{const r=await fetch(API+"/report/send",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+    if(r.ok){msg.textContent="Thanks! We'll double-check it.";setTimeout(close,1400)}else{msg.textContent=j.error||"Couldn't send that. Try again in a bit.";b.disabled=false}}
+   catch(err){msg.textContent="Couldn't send that. Check your connection and try again.";b.disabled=false}};
+ }
+ document.addEventListener("click",e=>{const t=e.target.closest(".rep-btn");if(t){const q=QBYID[t.dataset.q];if(q)open("question",q)}});
+ const sb=document.getElementById("syncBtn"),rb=document.createElement("button");rb.className="syncbtn";rb.type="button";rb.id="repBtn";rb.textContent="Report a problem";rb.style.marginLeft="8px";rb.onclick=()=>open("bug",null);sb.after(rb);
+})();

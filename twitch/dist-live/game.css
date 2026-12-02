@@ -132,6 +132,8 @@ footer a{color:#fff}
 body.confetti-on .fn-clouds,body.confetti-on .pk-grass,body.confetti-on .ev-aurora{animation-play-state:paused!important}
 
 html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
+
+.rep-btn{display:inline;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:0;margin:0;text-decoration:underline;text-align:left;width:auto;box-shadow:none;min-height:0}.rep-pop{position:fixed;inset:0;z-index:9000;background:rgba(10,16,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}.rep-card{background:#fff;color:#16203a;border-radius:12px;max-width:440px;width:100%;padding:18px 18px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35);max-height:90vh;overflow:auto}.rep-card h3{margin:0 0 6px}.rep-q{margin:0 0 10px;color:#4a5670;font-size:15px}.rep-rs{display:grid;gap:6px;margin-bottom:10px}.rep-rs label{display:flex;gap:8px;align-items:center;font-size:15px}.rep-card textarea{width:100%;min-height:80px;box-sizing:border-box;border:2px solid #c9d3e8;border-radius:8px;padding:8px;font:inherit}.rep-fine{font-size:12px;color:#7a849c;margin:6px 0}.rep-row{display:flex;gap:8px;flex-wrap:wrap}.rep-msg{min-height:1.2em;font-weight:700;margin:8px 0 0}
 /* VOICE: cosy, nostalgic, handheld-RPG at night.
    IDEA: every question is a wild encounter: flash, wipe, battle screen, throw, three wobbles, caught or broke free.
    PICTURE: a battle field with two platforms, an original pixel "wild question" sprite, HP and EXP boxes, a typed dialog box.
