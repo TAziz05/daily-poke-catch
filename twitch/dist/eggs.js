@@ -486,9 +486,9 @@ body.pk-rainy .pk-night{filter:brightness(.82) saturate(.8)}
  const TOPIC={};BADGES.forEach((b,i)=>b[2].forEach(g=>TOPIC[g]=i));
  let dex=store.get(DKEY)||{},pts=store.get(BKEY)||{},shinyNow=false;
  // a small summary the achievements (and the Discord bot) read
- const summary=()=>{const caught=Object.values(dex).filter(e=>e[0]>0).length;let regionDone=0,regionMaster=0;
-   REG.forEach((_,g)=>{let t=0,c=0,m=0;DX.forEach((d,k)=>{if(d[3]===g+1){t++;const e=dex[k+1];if(e&&e[0]>0)c++;if(e&&e[0]>=MASTER)m++}});if(t&&c===t)regionDone++;if(t&&m===t)regionMaster++});
-   const badges=BADGES.filter((_,i)=>bpts(i)>=EARN).length;return {caught,regionDone,regionMaster,badges,total:N}};
+ const summary=()=>{const caught=Object.values(dex).filter(e=>e[0]>0).length;let regionDone=0,regionMaster=0;const regions=[];
+   REG.forEach((_,g)=>{let t=0,c=0,m=0;DX.forEach((d,k)=>{if(d[3]===g+1){t++;const e=dex[k+1];if(e&&e[0]>0)c++;if(e&&e[0]>=MASTER)m++}});if(t&&c===t){regionDone++;regions.push(g+1)}if(t&&m===t)regionMaster++});
+   const badges=BADGES.filter((_,i)=>bpts(i)>=EARN).length;return {caught,regionDone,regionMaster,regions,badges,total:N}};
  const save=()=>{store.set(DKEY,dex);store.set(BKEY,pts);store.set("pokecatch:collsum",summary());window.gameAch&&gameAch.check()};
  const ent=n=>dex[n]||(dex[n]=[0,0,0,""]);
  const caught=n=>dex[n]&&dex[n][0]>0,seen=n=>!!dex[n];

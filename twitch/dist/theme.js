@@ -150,7 +150,7 @@ endlessQ=function(){_eq();stage(S.cur,"Wild question",0,S.total===0)};
 endlessAnswer=function(btn){const ok=btn.dataset.o===S.cur.a;_ea(btn);document.getElementById("after").classList.add("pk-wait");toBattle();throwBall(ok,reveal)};
 results=function(fresh){_r(fresh);
   const n=S.marks.filter(Boolean).length,t=S.qs.length,title=app.querySelector(".result-title");if(!title)return;
-  const exp=S.qs.reduce((a,q,k)=>a+(S.marks[k]?EXP[q.t]:0),0);
+  const exp=window.__xp?(fresh?__xp.setGain():__xp.est(S.qs,S.marks)):S.qs.reduce((a,q,k)=>a+(S.marks[k]?EXP[q.t]:0),0);
   const slots=S.qs.slice(0,6).map((q,k)=>S.marks[k]?`<span class="slot">${orb(q.t,32)}</span>`:`<span class="slot miss"></span>`).join("");
   title.insertAdjacentHTML("afterend",`${t<=6?`<div class="pk-party" aria-label="Caught ${n} of ${t}">${slots}<span class="lbl">Caught ${n}/${t}</span></div>`:""}
     <div class="pk-res-dialog"><div class="pk-dialog" id="pk-rdlg"><p id="pk-rtext"></p><span class="arrow"></span></div></div>`);
