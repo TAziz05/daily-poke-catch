@@ -10,7 +10,7 @@ function makeAch(C){
     return {days:list.length,mains:list.filter(d=>d.main).length,
       perfectMain:list.some(d=>perfect(d.main))?1:0,fullDay:list.some(d=>SETS.every(k=>d[k]))?1:0,perfectDay:list.some(d=>SETS.every(k=>perfect(d[k])))?1:0,
       topRight:sets.reduce((a,v)=>a+(v.ids||[]).filter((id,i)=>v.marks[i]&&QBYID[id]&&QBYID[id].t==="x").length,0),
-      best:eStats().best,secrets:found.size,...(store.get("pokecatch:collsum")||{}),streak:(()=>{const ds=Object.keys(days).filter(d=>days[d].main).sort();let b=0,r=0;ds.forEach((d,i)=>{r=i&&Math.round((Date.parse(d)-Date.parse(ds[i-1]))/864e5)===1?r+1:1;b=Math.max(b,r)});return b})()}}
+      best:eStats().best,secrets:found.size,...(store.get("pokecatch:collsum")||{}),...(store.get("pokecatch:climb")||{}),streak:(()=>{const ds=Object.keys(days).filter(d=>days[d].main).sort();let b=0,r=0;ds.forEach((d,i)=>{r=i&&Math.round((Date.parse(d)-Date.parse(ds[i-1]))/864e5)===1?r+1:1;b=Math.max(b,r)});return b})()}}
   const prog=(m,st)=>{const [c,g]=m[3](st);return [Math.min(c,g),g]};
   const earned=st=>C.miles.filter(m=>{const [c,g]=prog(m,st);return c>=g}).map(m=>m[0]);
   // Read saved state (again after the Discord Activity merges in progress from other devices).
@@ -97,6 +97,11 @@ const ACH=makeAch({pfx:"pokecatch",dayRe:/^pokecatch1:(\d{4}-\d{2}-\d{2}):(main|
    ["regionm","Regional Master","Master every Pokémon from one region",s=>[s.regionMaster||0,1]],
    ["badges","Full Badge Case","Earn all 8 badges",s=>[s.badges||0,8]],
    ["dexall","Gotta Catch 'Em All","Catch every Pokémon in the Pokédex",s=>[s.caught||0,s.total||1025]],
+   ["cr1","Champion","Become Champion on Champion Road",s=>[s.clWins||0,1]],
+   ["cr5","Reigning Champion","Win Champion Road 5 times",s=>[s.clWins||0,5]],
+   ["crflaw","Flawless Champion","Win Champion Road without a single miss",s=>[s.clFlawless||0,1]],
+   ["crnoitem","No Items Needed","Win Champion Road without using any items",s=>[s.clNoItems||0,1]],
+   ["crbadge","Badge Collector","Earn 8 Gym badges on Champion Road",s=>[s.clBadges||0,8]],
    ["hunter","Secret Hunter","Find every secret",s=>[s.secrets,EGGS.length]]]});
 window.gameAch=ACH;
 const secret=id=>ACH.secret(id);

@@ -973,7 +973,7 @@ function makeAch(C){
     return {days:list.length,mains:list.filter(d=>d.main).length,
       perfectMain:list.some(d=>perfect(d.main))?1:0,fullDay:list.some(d=>SETS.every(k=>d[k]))?1:0,perfectDay:list.some(d=>SETS.every(k=>perfect(d[k])))?1:0,
       topRight:sets.reduce((a,v)=>a+(v.ids||[]).filter((id,i)=>v.marks[i]&&QBYID[id]&&QBYID[id].t==="x").length,0),
-      best:eStats().best,secrets:found.size,...(store.get("pokecatch:collsum")||{}),streak:(()=>{const ds=Object.keys(days).filter(d=>days[d].main).sort();let b=0,r=0;ds.forEach((d,i)=>{r=i&&Math.round((Date.parse(d)-Date.parse(ds[i-1]))/864e5)===1?r+1:1;b=Math.max(b,r)});return b})()}}
+      best:eStats().best,secrets:found.size,...(store.get("pokecatch:collsum")||{}),...(store.get("pokecatch:climb")||{}),streak:(()=>{const ds=Object.keys(days).filter(d=>days[d].main).sort();let b=0,r=0;ds.forEach((d,i)=>{r=i&&Math.round((Date.parse(d)-Date.parse(ds[i-1]))/864e5)===1?r+1:1;b=Math.max(b,r)});return b})()}}
   const prog=(m,st)=>{const [c,g]=m[3](st);return [Math.min(c,g),g]};
   const earned=st=>C.miles.filter(m=>{const [c,g]=prog(m,st);return c>=g}).map(m=>m[0]);
   // Read saved state (again after the Discord Activity merges in progress from other devices).
@@ -1060,6 +1060,11 @@ const ACH=makeAch({pfx:"pokecatch",dayRe:/^pokecatch1:(\d{4}-\d{2}-\d{2}):(main|
    ["regionm","Regional Master","Master every Pokémon from one region",s=>[s.regionMaster||0,1]],
    ["badges","Full Badge Case","Earn all 8 badges",s=>[s.badges||0,8]],
    ["dexall","Gotta Catch 'Em All","Catch every Pokémon in the Pokédex",s=>[s.caught||0,s.total||1025]],
+   ["cr1","Champion","Become Champion on Champion Road",s=>[s.clWins||0,1]],
+   ["cr5","Reigning Champion","Win Champion Road 5 times",s=>[s.clWins||0,5]],
+   ["crflaw","Flawless Champion","Win Champion Road without a single miss",s=>[s.clFlawless||0,1]],
+   ["crnoitem","No Items Needed","Win Champion Road without using any items",s=>[s.clNoItems||0,1]],
+   ["crbadge","Badge Collector","Earn 8 Gym badges on Champion Road",s=>[s.clBadges||0,8]],
    ["hunter","Secret Hunter","Find every secret",s=>[s.secrets,EGGS.length]]]});
 window.gameAch=ACH;
 const secret=id=>ACH.secret(id);
@@ -1624,7 +1629,7 @@ body.pk-sunny .pk-grass{filter:brightness(1.25) saturate(1.3)}`;document.head.ap
    Off by default; the speaker button in the corner turns effects and music on, and the choice is saved on this device. ===== */
 (function(){
 "use strict";
-const G={"pfx": "pokecatch", "font": "\"Nunito\",system-ui,sans-serif", "bg": "#1b2a6b", "fg": "#fff", "edge": "#0c1640", "accent": "#ffcb05", "skipTap": ".egg-mon,.egg-dlg", "songs": {"lobby": "pkMenu", "match": "pkB", "og": "pk", "endless": "pkTown"}, "musicBase": "music/", "music": {}};
+const G={"pfx": "pokecatch", "font": "\"Nunito\",system-ui,sans-serif", "bg": "#1b2a6b", "fg": "#fff", "edge": "#0c1640", "accent": "#ffcb05", "skipTap": ".egg-mon,.egg-dlg", "songs": {"lobby": "pkMenu", "match": "pkB", "og": "pk", "endless": "pkTown", "climb0": "pkClimb0", "climb1": "pkClimb1", "climb2": "pkClimb2", "climb3": "pkClimb3", "climb4": "pkClimb4", "climbC1": "pkClimbC1", "climbC2": "pkClimbC2", "climbC3": "pkClimbC3", "climbC4": "pkClimbC4"}, "musicBase": "music/", "music": {}};
 const noop=()=>{};
 const SND={play:noop,music:noop,on:()=>false};window.SND=SND;
 const AC=typeof window!=="undefined"&&(window.AudioContext||window.webkitAudioContext);
@@ -1794,7 +1799,44 @@ D.badge=()=>{[[67,0,.14],[67,.15,.08],[67,.24,.08],[72,.33,.5]].forEach(([n,t,d]
 D.flee=()=>{[0,.07,.14,.21].forEach((t,k)=>noise({t,dur:.04,vol:.18,type:"bandpass",freq:900+k*150,q:4}));[[.32,79],[.4,76],[.48,72],[.56,67]].forEach(([t,n])=>tone({t,n,type:"pulse",dur:.07,vol:.1}));noise({t:.3,dur:.35,vol:.08,type:"bandpass",freq:3000,sweep:600,q:1.5})};
 
 /* ---- music: a small step sequencer that plans a little ahead, and skips late notes rather than cramming them in ---- */
+
+
+/* climb songs start */
+/* harder-mode music: one song builder, five intensity levels (0 = the mode screen, 4 = the final stage). All made live by code. */
+function climbSong(o){return {bpm:o.bpm,steps:64,play(i,t){
+ const bar=Math.floor(i/16),s=i%16,c=o.ch[bar],L=o.lvl,r=c[0],sq=o.sq,B=musBus;
+ if(o.calm){if(s===0)c.forEach((n,k)=>tone({t:t+k*.03,n,type:"triangle",dur:3.2,vol:.03,att:.5,bus:B}));
+  if(s===0||s===8)tone({t,n:r-12,type:"sine",dur:1.4,vol:.06,att:.05,bus:B});
+  if(s%4===2)tone({t,n:c[(s/4|0)%3]+12,type:"sine",dur:.5,vol:.02,att:.02,bus:B});
+  const m=o.lead[bar];if(m)m.forEach(([q,n,d])=>{if(q===s)tone({t,n:n-12,type:sq?"triangle":"sine",dur:(d||1)*.3+.25,vol:.045,att:.04,bus:B})});
+  if(s===0&&bar%2===0)noise({t,dur:2.2,vol:.012,type:"bandpass",freq:900,q:.4,bus:B});return}
+ const kick=L===0?(s===0||s===10):L===1?(s%8===0||s===10):(s%4===0||(L>=3&&s===14)||(L>=4&&s===7));
+ if(kick)tone({t,f:sq?140:165,slide:42,type:"sine",dur:.22,vol:sq?.42:.55,bus:B});
+ if(L>=1&&(s===4||s===12))noise({t,dur:.14,vol:sq?.1:.15,type:"bandpass",freq:sq?2400:1500,q:.8,bus:B});
+ if(L>=3&&(s===15||s===7&&L>=4))noise({t,dur:.05,vol:.05,type:"bandpass",freq:1900,q:.8,bus:B});
+ if(L>=3&&bar===3&&s>=12)noise({t,dur:.07,vol:.04+.015*(s-12),type:"bandpass",freq:1600,q:.8,bus:B});
+ if(L===0?s%4===2:L===1?s%2===0:true)noise({t,dur:.025,vol:(s%4===2?.045:.022)*(L?1:.7),freq:sq?7000:9000,bus:B});
+ if(s===0)c.forEach((n,k)=>tone({t:t+k*.012,n,type:sq?"triangle":"sawtooth",dur:L?1.7:2.8,vol:sq?.032:.02,cut:sq?undefined:(1000+L*300),att:L?.08:.3,bus:B}));
+ const bp=L===0?(s===0||s===8):L===1?(s%4===0||s===6||s===14):L===2?(s%2===0):true;
+ if(bp)tone({t,n:r-12+(L>=2&&s%4===2?12:0),type:sq?"square":"sawtooth",dur:L>=3?.09:L?.18:.6,vol:sq?.045:.07,cut:sq?1000:520,bus:B});
+ if(L>=2){const a=[0,1,2,1,2,0,1,2][s%8];tone({t,n:c[a]+(L>=4?24:12),type:"square",dur:.07,vol:sq?.022:.02,cut:3200,bus:B})}
+ const m=o.lead[bar];
+ if(L>=1&&m)m.forEach(([q,n,d])=>{if(q===s){if(sq)tone({t,n,type:"square",dur:(d||1)*.11,vol:.045,cut:4200,bus:B});else brass({t,n,dur:(d||1)*.12,vol:.045,bus:B})}});
+ if(L===0&&m&&bar%2===1)m.forEach(([q,n])=>{if(q===s)tone({t,n,type:sq?"triangle":"sine",dur:.55,vol:.04,bus:B})});
+ if(o.storm&&s===0&&bar%2===0)noise({t,dur:1.8,vol:.045,type:"bandpass",freq:380,q:.5,bus:B});
+ if(L>=4&&bar===3&&(s===0||s===3||s===6))(sq?tone({t,n:c[2]+12,type:"square",dur:.14,vol:.05,bus:B}):brass({t,n:c[2]+12,dur:.15,vol:.05,bus:B}));
+}}}
+/* climb songs end */
 const SONGS={
+ pkClimb0:climbSong({bpm:116,lvl:0,sq:true,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],lead:[null,[[0,72],[2,76],[4,79],[8,77],[12,76]],null,[[0,74],[4,71],[8,67]]]}),
+ pkClimb1:climbSong({bpm:134,lvl:1,sq:true,ch:[[62,65,69],[58,62,65],[60,64,67],[57,61,64]],lead:[[[0,74],[2,77],[4,81],[6,79],[8,77],[12,74]],[[0,77],[4,74],[8,70,2]],[[0,76],[2,79],[4,84],[8,79]],[[0,81],[4,79],[6,76],[8,73,3]]]}),
+ pkClimb2:climbSong({bpm:144,lvl:2,sq:true,ch:[[52,55,59],[48,52,55],[50,54,57],[47,51,54]],lead:[[[0,76],[2,79],[4,83],[6,81],[8,79],[10,76]],[[0,79],[2,76],[4,72],[8,76,2]],[[0,78],[2,81],[4,86],[8,83]],[[0,83],[2,81],[4,78],[6,75],[8,71,2]]]}),
+ pkClimb3:climbSong({bpm:154,lvl:3,sq:true,ch:[[55,58,62],[51,55,58],[53,57,60],[50,54,57]],lead:[[[0,79],[2,82],[4,86],[6,84],[8,82],[11,79]],[[0,82],[3,79],[6,75],[8,79,2]],[[0,81],[2,84],[4,89],[8,86]],[[0,86],[2,84],[4,81],[6,78],[8,74,2]]]}),
+ pkClimb4:climbSong({bpm:166,lvl:4,sq:true,ch:[[59,62,66],[55,59,62],[57,61,64],[54,58,61]],lead:[[[0,83],[2,86],[4,90],[6,88],[8,86],[10,83],[12,86]],[[0,86],[2,83],[4,79],[6,83],[8,86,2]],[[0,85],[2,88],[4,93],[8,90]],[[0,90],[2,88],[4,85],[6,82],[8,78],[12,82]]]}),
+ pkClimbC1:climbSong({bpm:83,lvl:0,calm:true,sq:true,ch:[[62,65,69],[58,62,65],[60,64,67],[57,61,64]],lead:[[[0,74],[2,77],[4,81],[6,79],[8,77],[12,74]],[[0,77],[4,74],[8,70,2]],[[0,76],[2,79],[4,84],[8,79]],[[0,81],[4,79],[6,76],[8,73,3]]]}),
+ pkClimbC2:climbSong({bpm:89,lvl:0,calm:true,sq:true,ch:[[52,55,59],[48,52,55],[50,54,57],[47,51,54]],lead:[[[0,76],[2,79],[4,83],[6,81],[8,79],[10,76]],[[0,79],[2,76],[4,72],[8,76,2]],[[0,78],[2,81],[4,86],[8,83]],[[0,83],[2,81],[4,78],[6,75],[8,71,2]]]}),
+ pkClimbC3:climbSong({bpm:95,lvl:0,calm:true,sq:true,ch:[[55,58,62],[51,55,58],[53,57,60],[50,54,57]],lead:[[[0,79],[2,82],[4,86],[6,84],[8,82],[11,79]],[[0,82],[3,79],[6,75],[8,79,2]],[[0,81],[2,84],[4,89],[8,86]],[[0,86],[2,84],[4,81],[6,78],[8,74,2]]]}),
+ pkClimbC4:climbSong({bpm:103,lvl:0,calm:true,sq:true,ch:[[59,62,66],[55,59,62],[57,61,64],[54,58,61]],lead:[[[0,83],[2,86],[4,90],[6,88],[8,86],[10,83],[12,86]],[[0,86],[2,83],[4,79],[6,83],[8,86,2]],[[0,85],[2,88],[4,93],[8,90]],[[0,90],[2,88],[4,85],[6,82],[8,78],[12,82]]]}),
  pkMenu:{bpm:140,steps:64,play(i,t){ // route theme, now the menu song: C Am F G chiptune
    const bar=Math.floor(i/16),s=i%16;
    const mel=[[76,79,84,0,83,79,76,79],[81,0,84,81,76,0,72,76],[77,81,84,86,84,81,77,0],[79,83,86,0,84,83,79,74]][bar];
@@ -1963,8 +2005,189 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const modeOf=()=>!S?"?":S.mode==="daily"&&S.t?"daily-"+S.t:S.mode==="season"&&S.title?"topic:"+S.title:S.mode||"?";
  const fa=answer;answer=function(btn){const q=S&&S.qs&&S.qs[S.i],m=modeOf(),ok=!!q&&btn&&btn.dataset.o===q.a;const r=fa.apply(this,arguments);if(q)log(m,q,ok);return r};
  const fe=endlessAnswer;endlessAnswer=function(btn){const q=S&&S.cur,ok=!!q&&btn&&btn.dataset.o===q.a;const r=fe.apply(this,arguments);if(q)log("endless",q,ok);return r};
- const wrap=(o,mode)=>{const w=window[o];if(w&&w.collect&&!w.collect.__l){const f=w.collect;w.collect=function(q){log(mode,q,true);return f.apply(this,arguments)};w.collect.__l=1}};
- wrap("__locker","crate");wrap("__dex","grass");
+ const wrap=(o,mode)=>{const w=window[o];if(w&&w.collect&&!w.collect.__l){const f=w.collect;w.collect=function(q){if(!window.__nolog)log(mode,q,true);return f.apply(this,arguments)};w.collect.__l=1}};
+ wrap("__locker","crate");wrap("__dex","grass");window.__alog=log;
+})();
+/* Harder-and-harder mode: stages that climb in difficulty, with a health bar that wrong answers chip away at.
+   Daily runs use a seed from the date, so everyone gets the same questions and loot that day. */
+(()=>{if(typeof Q==="undefined"||typeof withOpts!=="function"||!document.querySelector(".tabs"))return;
+ const C=(()=>{const CH={normal:["","rock steel","ghost"],fire:["grass ice bug steel","fire water rock dragon",""],water:["fire ground rock","water grass dragon",""],electric:["water flying","electric grass dragon","ground"],grass:["water ground rock","fire grass poison flying bug dragon steel",""],ice:["grass ground flying dragon","fire water ice steel",""],fighting:["normal ice rock dark steel","poison flying psychic bug fairy","ghost"],poison:["grass fairy","poison ground rock ghost","steel"],ground:["fire electric poison rock steel","grass bug","flying"],flying:["grass fighting bug","electric rock steel",""],psychic:["fighting poison","psychic steel","dark"],bug:["grass psychic dark","fire fighting poison flying ghost steel fairy",""],rock:["fire ice flying bug","fighting ground steel",""],ghost:["psychic ghost","dark","normal"],dragon:["dragon","steel","fairy"],dark:["psychic ghost","fighting dark fairy",""],steel:["ice rock fairy","fire water electric steel",""],fairy:["fighting dragon dark","fire poison steel",""]},TC={normal:"#A8A77A",fire:"#EE8130",water:"#6390F0",electric:"#F7D02C",grass:"#7AC74C",ice:"#96D9D6",fighting:"#C22E28",poison:"#A33EA1",ground:"#E2BF65",
+   flying:"#A98FF3",psychic:"#F95587",bug:"#A6B91A",rock:"#B6A136",ghost:"#735797",dragon:"#6F35FC",dark:"#705746",steel:"#B7B7CE",fairy:"#D685AD"},TYPES=Object.keys(CH),cap=t=>t[0].toUpperCase()+t.slice(1);
+ const hits=(a,col,d)=>(CH[a][col]||"").split(" ").includes(d);
+ const pickN=(arr,n,rnd)=>{const a=arr.slice(),o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(rnd()*a.length),1)[0]);return o};
+ function typeQ(def,form,rnd,t){const sup=TYPES.filter(a=>hits(a,0,def)),res=TYPES.filter(a=>hits(a,1,def)||hits(a,2,def));
+  if(form===1&&res.length){const a=pickN(res,1,rnd)[0],w=pickN(TYPES.filter(x=>!res.includes(x)),3,rnd).map(cap);
+   return {id:`TYPE-${def}-r`,gen:true,t,q:`The Gym Leader's ${cap(def)}-type Pokémon is on the field. Which attack type is NOT very effective against it?`,a:cap(a),w,
+    e:`${cap(a)}-type moves ${hits(a,2,def)?"have no effect on":"are not very effective against"} ${cap(def)}-type Pokémon.`,s:"https://bulbapedia.bulbagarden.net/wiki/Type"}}
+  const a=pickN(sup,1,rnd)[0],w=pickN(TYPES.filter(x=>!sup.includes(x)),3,rnd).map(cap);
+  return {id:`TYPE-${def}-s`,gen:true,t,q:`The Gym Leader sends out a ${cap(def)}-type Pokémon. Which attack type is super effective against it?`,a:cap(a),w,
+   e:`${cap(a)}-type moves are super effective against ${cap(def)}-type Pokémon.`,s:"https://bulbapedia.bulbagarden.net/wiki/Type"}}
+ const badge=t=>`<span class="cl-badge" title="${cap(t)}-type Gym badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 7 8 1-2 8 5 6-7 4-1 8-8-3-8 3-1-8-7-4 5-6-2-8 8-1z" fill="${TC[t]||"#ccc"}" stroke="#20253f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="21" r="5" fill="#fffdf3" stroke="#20253f" stroke-width="2"/></svg><b>${cap(t)}</b></span>`;
+ const gym=(k,tiers)=>({gen:(R,rnd)=>R.i<2?withOpts(typeQ(R.gyms[k],R.i,rnd,tiers[0]),rnd):null,sub2:(i,R)=>`${cap(R.gyms[k])}-type Gym`,
+  intro:R=>`This Gym Leader uses <b>${cap(R.gyms[k])}-type</b> Pokémon. The first two questions are about type matchups, so think about what hits ${cap(R.gyms[k])} hard.`,
+  onClear:R=>{R.badges.push(R.gyms[k]);R.note=`${badge(R.gyms[k])} You earned a ${cap(R.gyms[k])}-type Gym badge!`}});
+ return {pfx:"pokecatch",name:"Champion Road",winWord:"Champion win",maxHp:100,maxSh:0,reviveHp:50,badges:true,
+ setup:R=>{const t=pickN(TYPES,2,R.rnd);R.gyms=t},
+ blurb:"A try-hard run: start in the tall grass and battle your way through two Gyms, Victory Road and the Elite Four to the Champion. About thirty-five questions, and every stage hits harder than the last. If you run out of HP, you black out.",
+ rules:["Misses cost <b>20</b> HP on a Poké Ball question, <b>30</b> Great Ball, <b>40</b> Ultra Ball and <b>50</b> Master Ball, and damage grows every stage (up to 1.8× against the Champion).","Get <b>3 right in a row</b> for an Oran Berry (+10 HP). From Victory Road on, there are no more berries.","Victory Road, the Elite Four and the Champion have a <b>battle clock</b>. Run out of time and it counts as a miss.","Each Gym Leader uses one type, and opens with two <b>type-matchup</b> questions. Beat them to earn their badge.","Between stages, you can pick one of two items. The Pokémon Center heals you to full before the Elite Four, and very rarely you'll find a <b>Revive</b> that brings you back once with 50 HP.","The further you get, the more EXP each answer is worth."],
+ stages:[{name:"Tall Grass",sub:"Wild Pokémon",n:3,tiers:["e"],mult:1,intro:"Something's rustling in the grass. Three easy ones to warm up."},
+  {name:"Trainer Battles",sub:"Trainers on the route",n:4,tiers:["e","m"],mult:1,intro:"A trainer spotted you! Time for your first real battles."},
+  Object.assign({name:"First Gym",sub:"Earn your first badge",n:4,tiers:["m","h"],mult:1.1},gym(0,["m"])),
+  {name:"Rival Battle",sub:"Your rival wants a rematch",n:4,tiers:["m","h"],mult:1.2,intro:"Your rival is blocking the road and wants a battle."},
+  Object.assign({name:"Second Gym",sub:"A tougher Gym Leader",n:4,tiers:["h"],mult:1.3},gym(1,["h"])),
+  {name:"Victory Road",sub:"The last test before the League",n:5,tiers:["h"],mult:1.45,timer:20,noStreak:true,intro:"A long cave full of tough trainers. All Ultra Ball questions, on the clock."},
+  {name:"Elite Four",sub:"Four battles, two questions each",n:8,tiers:["h","h","x"],mult:1.6,timer:17,noStreak:true,center:true,sub2:i=>`Battle ${Math.floor(i/2)+1} of 4`,intro:"Four of the strongest trainers, one after another. No items until it's over."},
+  {name:"Champion",sub:"One last battle",n:4,tiers:["x"],mult:1.8,timer:15,noStreak:true,intro:"The Champion is the only one left. Four Master Ball questions stand between you and the title."}],
+ dmg:{e:20,m:30,h:40,x:50},streakHeal:{hp:10},
+ streakText:g=>`Oran Berry: +${g} HP`,hurtText:d=>`−${d} HP`,timeoutText:"Too slow!",reviveText:"Your Revive kicked in: back up with 50 HP!",
+ timerText:t=>`Battle clock: ${t} seconds per question. Running out counts as a miss.`,noStreakText:"No more Oran Berries from here on.",
+ loot:[{name:"Potion",desc:"+20 HP",hp:20,w:6,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="13" width="16" height="22" rx="4" fill="#9b5de5" stroke="#20253f" stroke-width="2"/><rect x="15" y="7" width="10" height="7" fill="#e8ecf5" stroke="#20253f" stroke-width="2"/><path d="M25 9h6" stroke="#20253f" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="20" width="10" height="6" rx="1" fill="#fff" opacity=".8"/></svg>`},
+  {name:"Super Potion",desc:"+50 HP",hp:50,w:3,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="13" width="16" height="22" rx="4" fill="#f08a24" stroke="#20253f" stroke-width="2"/><rect x="15" y="7" width="10" height="7" fill="#e8ecf5" stroke="#20253f" stroke-width="2"/><path d="M25 9h6" stroke="#20253f" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="20" width="10" height="6" rx="1" fill="#fff" opacity=".8"/></svg>`},
+  {name:"Sitrus Berry",desc:"+25 HP",hp:25,w:4,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="11" fill="#ffd23f" stroke="#5a3d10" stroke-width="2"/><path d="M20 12q2-6 8-6q-2 6-8 6" fill="#4caf50" stroke="#24561f" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="20" r="2.4" fill="#fff4b8"/></svg>`},
+  {name:"Hyper Potion",desc:"+120 HP",hp:120,w:1,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="13" width="16" height="22" rx="4" fill="#ff5fa2" stroke="#20253f" stroke-width="2"/><rect x="15" y="7" width="10" height="7" fill="#e8ecf5" stroke="#20253f" stroke-width="2"/><path d="M25 9h6" stroke="#20253f" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="20" width="10" height="6" rx="1" fill="#fff" opacity=".8"/></svg>`},
+  {name:"Max Potion",desc:"Full HP",full:true,w:1,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="13" width="16" height="22" rx="4" fill="#3a86ff" stroke="#20253f" stroke-width="2"/><rect x="15" y="7" width="10" height="7" fill="#e8ecf5" stroke="#20253f" stroke-width="2"/><path d="M25 9h6" stroke="#20253f" stroke-width="2.4" stroke-linecap="round"/><rect x="15" y="20" width="10" height="6" rx="1" fill="#fff" opacity=".8"/></svg>`},
+  {name:"Revive",desc:"Rare! Hold it: brings you back once with 50 HP",hold:true,w:1,icon:`<svg class="cl-ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#ffd23f" stroke="#5a3d10" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="4" fill="#fff8cc"/></svg>`}],
+ lootText:"Pick one item (or skip it):",centerText:"The Pokémon Center healed you to full HP!",
+ music:{lobby:"climb0",stage:["climb1","climb1","climb2","climb2","climb2","climb3","climb3","climb4"],calm:["climbC1","climbC1","climbC2","climbC2","climbC2","climbC3","climbC3","climbC4"]},
+ sndStage:"badge",sndHeal:"berry",sndHurt:"brokeFree",sndWin:"evolve",sndLose:"flee",
+ collect:q=>{window.__dex&&__dex.collect(q,false)},badgeHTML:badge,
+ winBtn:"Claim the title",shareTitle:"Daily Poké Catch · Champion Road",winShare:"Became the Champion! 🏆",loseShare:(w)=>`Blacked out at ${w}`,
+ winHTML:`<svg class="cl-cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#ffcb05" stroke="#5a4300" stroke-width="3"/><path d="M18 12H8a8 8 0 0 0 10 12M46 12h10a8 8 0 0 1-10 12" fill="none" stroke="#5a4300" stroke-width="3"/><path d="M28 36h8v10h-8z" fill="#e0a800" stroke="#5a4300" stroke-width="3"/><rect x="18" y="46" width="28" height="8" rx="2" fill="#c98f00" stroke="#5a4300" stroke-width="3"/></svg><span class="cl-big">You're the Champion!</span>`,
+ loseHTML:(w)=>`<span class="cl-big2">You blacked out!</span><span class="cl-k">Made it to ${esc(w)}</span>`,
+ hpHTML:(hp,sh,mh)=>{const p=100*hp/mh,c=p>50?"g":p>20?"y":"r";return `<div class="cl-hpbox" role="img" aria-label="HP ${hp} of ${mh}"><span class="cl-hpl">HP</span><span class="cl-hpt"><i class="${c}" style="width:${p}%"></i></span><span class="cl-hpn">${hp}/${mh}</span></div>`},
+ css:`#tab-climb{order:3;grid-column:1/-1!important}.cl-hpwrap{margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cl-card .cl-hpwrap{justify-content:center}
+.cl-hpbox{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:340px;padding:6px 10px;border:3px solid var(--frame,#2b2f4a);border-radius:10px;background:#fffdf3}
+.cl-hpl{font-family:var(--px,monospace);font-weight:700;font-size:13px;color:#e0a92a;background:#2b2f4a;padding:1px 5px;border-radius:4px}
+.cl-hpt{flex:1;height:10px;border:2px solid #2b2f4a;border-radius:6px;background:#4a5068;overflow:hidden}.cl-hpt i{display:block;height:100%;transition:width .5s steps(10)}
+.cl-hpt i.g{background:#48d068}.cl-hpt i.y{background:#f8c838}.cl-hpt i.r{background:#f05038}
+.cl-hpn{font-family:var(--px,monospace);font-size:16px;min-width:64px;text-align:right}
+.cl-hold{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border:3px solid #2b2f4a;border-radius:8px;background:#fff8d8;font-family:var(--px,monospace);font-size:13px}.cl-hold .cl-ic{width:26px;height:26px}
+.cl-stage{background:#2b2f4a;color:#fff}
+.cl-timer{height:10px;border:2px solid #2b2f4a;border-radius:6px;background:#fffdf3;overflow:hidden;margin:-4px 0 12px}.cl-timer i{display:block;height:100%;width:100%;background:#e3350d;transform-origin:left;animation:clT linear forwards}@keyframes clT{to{transform:scaleX(0)}}
+.cl-path{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.cl-path li{counter-increment:s;display:flex;gap:10px;align-items:baseline;padding:8px 10px;border:2px solid #d2d9ef;border-radius:8px;background:#fff}
+.cl-path li::before{content:counter(s);font-family:var(--px,monospace);font-weight:700;color:#e3350d;min-width:16px}
+.cl-path li b{font-family:var(--px,monospace)}.cl-path li span{color:#5a6787;font-size:14px}.cl-path li.done{background:#fff8d8}.cl-path li.done::before{content:"✓"}
+.cl-daily{padding:10px 12px;border:2px solid #d2d9ef;border-radius:10px;background:#fff;font-size:15px}
+.cl-rules{padding-left:20px}.cl-rules li{margin:6px 0}
+.cl-card{text-align:center}.cl-k{font-family:var(--px,monospace);color:#5a6787}
+.cl-warn{font-weight:700;color:#c0360c;margin:6px 0}.cl-heal{font-weight:700;color:#2c8a43;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.cl-pick{font-weight:700;margin:14px 0 6px}.cl-loot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cl-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border:3px solid #2b2f4a;border-radius:10px;background:#fffdf3;cursor:pointer;font:inherit;color:inherit}
+.cl-item.rare{background:#fff6cf;box-shadow:0 0 0 3px #ffcb05}
+.cl-item:hover:not(:disabled){background:#fff}.cl-item.on{background:#e7f8ea;border-color:#2c8a43}.cl-item:disabled:not(.on){opacity:.45}
+.cl-item b{font-family:var(--px,monospace)}.cl-item span{font-size:13px;color:#5a6787}.cl-ic{width:44px;height:44px}
+.cl-badge{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--px,monospace);font-size:12px}.cl-badge svg{width:40px;height:40px}.cl-badges{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.cl-msg{font-size:15px;font-weight:700;color:#5a6787;margin-left:6px}
+.cl-flash{position:fixed;inset:0;pointer-events:none;z-index:50;background:#fff;animation:clF .5s steps(4) forwards}@keyframes clF{0%{opacity:.7}50%{opacity:0}75%{opacity:.5}to{opacity:0}}
+.cl-end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 14px}.cl-cup{width:84px}
+.cl-big{font-family:var(--px,monospace);font-size:28px;color:#c98f00}.cl-big2{font-family:var(--px,monospace);font-size:26px}`}})(),KEY=C.pfx+":climb",DKEY=C.pfx+":climbday";
+ const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const stats=()=>Object.assign({clRuns:0,clWins:0,clBest:0,clFlawless:0,clNoItems:0,clBadges:0},J(KEY)||{});
+ const snd=n=>{try{window.SND&&n&&SND.play(n)}catch(e){}};
+ const mus=k=>{setTimeout(()=>{try{window.SND&&k&&SND.music(k)}catch(e){}},0)};
+ const RM=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const today=()=>typeof dayKey!=="undefined"?dayKey:new Date().toISOString().slice(0,10);
+ const seeded=str=>{let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}};
+ const st=document.createElement("style");st.textContent=C.css;document.head.appendChild(st);
+ let R=null;
+ /* health */
+ function hpHTML(){return C.hpHTML(R.hp,R.sh,C.maxHp,C.maxSh)+(R.hold?`<span class="cl-hold" title="${esc(R.hold.name)}">${R.hold.icon}<b>${esc(R.hold.name)}</b></span>`:"")}
+ function paintHp(){const h=document.getElementById("cl-hp");if(h)h.innerHTML=hpHTML()}
+ function heal(it){const b={hp:R.hp,sh:R.sh};
+  if(it.full){R.hp=C.maxHp;if(it.fullSh)R.sh=C.maxSh}
+  if(it.hp){const cap=it.hpCap||C.maxHp;if(R.hp<cap){const used=Math.min(cap-R.hp,it.hp);R.hp+=used;if(it.over&&C.maxSh&&R.hp>=C.maxHp)R.sh=Math.min(C.maxSh,R.sh+(it.hp-used))}
+   else if(it.over&&C.maxSh&&R.hp>=C.maxHp)R.sh=Math.min(C.maxSh,R.sh+it.hp)}
+  if(it.sh&&C.maxSh){const cap=it.shCap||C.maxSh;if(R.sh<cap)R.sh=Math.min(cap,R.sh+it.sh)}
+  return (R.hp-b.hp)+(R.sh-b.sh)}
+ function hurt(n){let left=n;if(R.sh){const s=Math.min(R.sh,left);R.sh-=s;left-=s}R.hp=Math.max(0,R.hp-left)}
+ /* questions */
+ const rnd=()=>R.rnd();
+ function pick(tiers){for(let tries=0;tries<6;tries++){const t=tiers[Math.floor(rnd()*tiers.length)];
+   const pool=Q.filter(q=>q.t===t&&!R.used.has(q.id)&&(!C.okQ||C.okQ(q)));if(pool.length){const q=pool[Math.floor(rnd()*pool.length)];R.used.add(q.id);return withOpts(q,rnd)}}
+  const any=Q.filter(q=>!R.used.has(q.id));const q=any[Math.floor(rnd()*any.length)];R.used.add(q.id);return withOpts(q,rnd)}
+ const stage=()=>C.stages[R.st];
+ const total=C.stages.reduce((a,s)=>a+s.n,0);
+ const alive=()=>{const done=C.stages.slice(0,R.st).reduce((a,s)=>a+s.n,0)+R.i;return Math.max(2,Math.round(100*Math.pow(1-done/total,1.6)))};
+ function hud(){const s=stage(),lab=s.sub2?s.sub2(R.i,R):"";return `<div class="hud cl-hud"><span class="chip cl-stage">${esc(s.name)}</span><span class="score">${lab?esc(lab)+" · ":""}Q${R.i+1} of ${s.n}${C.alive?` · ${C.alive(alive())}`:""}</span></div><div id="cl-hp" class="cl-hpwrap">${hpHTML()}</div>`}
+ /* screens */
+ const tab=document.createElement("button");
+ function setTab(){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b===tab)))}
+ function stop(){if(R){clearTimeout(R.tmo);clearInterval(R.tick)}}
+ function view(){stop();S=null;R=null;const s=stats(),d=(J(DKEY)||{})[today()];setTab();mus(C.music.lobby);
+  app.innerHTML=`<h2>${C.name}</h2><p class="muted">${C.blurb}</p>
+   <ol class="cl-path">${C.stages.map((x,k)=>`<li${k<s.clBest?' class="done"':""}><b>${esc(x.name)}</b><span>${esc(x.sub)}${x.timer?` · ${x.timer}s clock`:""}</span></li>`).join("")}</ol>
+   <div class="cl-daily">${d?`<b>Today's run:</b> ${d.won?C.winShare:esc(C.loseShare(d.where,d.place))} · ${d.right}/${d.total} right. A new run comes at midnight.`
+    :`<b>Today's run</b> is the same for everyone, and you get one try. Practice runs are random and unlimited.`}</div>
+   <div class="row" style="margin-top:12px">${d?"":`<button class="btn" id="cl-day">Start today's run</button>`}<button class="btn${d?"":" ghost"}" id="cl-go">Practice run</button></div>
+   <div class="estats" style="margin-top:14px"><div class="estat"><span>Runs</span><b>${s.clRuns}</b></div><div class="estat"><span>${C.winWord}s</span><b>${s.clWins}</b></div><div class="estat"><span>Furthest</span><b>${s.clBest?esc(C.stages[Math.min(s.clBest,C.stages.length)-1].name):"–"}</b></div>${C.badges?`<div class="estat"><span>Badges</span><b>${s.clBadges}</b></div>`:""}</div>
+   <h3 class="ach-h">How it works</h3><ul class="cl-rules">${C.rules.map(r=>`<li>${r}</li>`).join("")}</ul>`;
+  const start=daily=>{R={st:0,i:0,hp:C.maxHp,sh:C.startSh||0,streak:0,right:0,total:0,miss:0,items:0,badges:[],used:new Set(),daily,hold:null,
+   rnd:daily?seeded(C.pfx+":"+today()):Math.random};S={mode:"climb"};if(C.setup)C.setup(R);stageCard()};
+  document.getElementById("cl-go").onclick=()=>start(false);const dy=document.getElementById("cl-day");if(dy)dy.onclick=()=>start(true)}
+ function stageCard(){const s=stage();snd(C.sndStage);mus((C.music.calm||C.music.stage)[R.st]);
+  let loot=[];if(R.st>0&&!s.center&&!s.noLoot){const bag=C.loot.filter(it=>!(it.hold&&R.hold)).flatMap(it=>Array(it.w).fill(it));
+   for(let g=0;loot.length<2&&g<50;g++){const it=bag[Math.floor(rnd()*bag.length)];if(!loot.includes(it))loot.push(it)}}
+  const intro=typeof s.intro==="function"?s.intro(R):s.intro,prev=C.stages[R.st-1];
+  app.innerHTML=`<div class="cl-card"><span class="cl-k">${R.daily?"Today's run · ":""}Stage ${R.st+1} of ${C.stages.length}</span><h2>${esc(s.name)}</h2><p>${intro}</p>
+   ${s.timer?`<p class="cl-warn">${C.timerText(s.timer)}</p>`:""}${s.noStreak&&!(prev&&prev.noStreak)?`<p class="cl-warn">${C.noStreakText}</p>`:""}
+   <div id="cl-hp" class="cl-hpwrap">${hpHTML()}</div>
+   ${R.note?`<p class="cl-heal">${R.note}</p>`:""}${s.center?`<p class="cl-heal">${C.centerText}</p>`:""}
+   ${loot.length?`<p class="cl-pick">${C.lootText}</p><div class="cl-loot">${loot.map((it,k)=>`<button class="cl-item${it.hold?" rare":""}" type="button" data-k="${k}">${it.icon}<b>${esc(it.name)}</b><span>${esc(it.desc)}</span></button>`).join("")}</div>`:""}
+   <div class="row" style="margin-top:14px"><button class="btn" id="cl-next">${R.st?"Keep going":"Let's go"}</button></div></div>`;
+  R.note=null;if(s.center){heal({full:true});setTimeout(()=>{paintHp();snd(C.sndHeal)},350)}
+  const nx=document.getElementById("cl-next");nx.onclick=()=>{R.i=0;question()};
+  app.querySelectorAll(".cl-item").forEach(b=>b.onclick=()=>{const it=loot[+b.dataset.k];if(it.hold)R.hold=it;else heal(it);R.items++;paintHp();snd(C.sndHeal);
+   app.querySelectorAll(".cl-item").forEach(x=>{x.disabled=true;x.classList.toggle("on",x===b)});nx.focus()});
+  nx.focus()}
+ function question(){const s=stage();mus(C.music.stage[R.st]);const q=(s.gen&&s.gen(R,rnd))||pick(s.tiers);R.cur=q;R.done=false;
+  app.innerHTML=`<div id="cl-q">`+hud()+(s.timer?`<div class="cl-timer"><i style="animation-duration:${s.timer}s"></i></div>`:"")+
+   (q.era&&typeof shownLabel==="function"&&shownLabel(q)?`<span class="era">${esc(shownLabel(q))}</span>`:"")+`<div>${chip(q.t)}</div>`+
+   (q.clue?`<p class="clue">${esc(q.q)}</p>`:`<p class="q">${esc(q.q)}</p>`)+
+   `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div><div id="after"></div></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer_(b));
+  if(s.timer){const end=Date.now()+s.timer*1000;R.tmo=setTimeout(()=>answer_(null),s.timer*1000);
+   R.tick=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=3&&l>0)snd("tap");if(l<=0)clearInterval(R.tick)},1000)}}
+ function answer_(btn){if(!R||R.done||!document.getElementById("cl-q"))return;R.done=true;stop();const q=R.cur,ok=!!btn&&btn.dataset.o===q.a,s=stage();
+  app.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.o===q.a)b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("dim")});
+  const tb=app.querySelector(".cl-timer i");if(tb)tb.style.animationPlayState="paused";
+  R.total++;let msg="";
+  if(ok){R.right++;R.streak++;snd("correct");
+   if(R.streak%3===0&&!s.noStreak){const got=heal(C.streakHeal);if(got)msg=C.streakText(got)}
+   if(!q.gen)try{window.__nolog=1;C.collect&&C.collect(q)}catch(e){}finally{window.__nolog=0}}
+  else{R.streak=0;R.miss++;const d=Math.round(C.dmg[q.t]*(s.mult||1));hurt(d);msg=(btn?"":C.timeoutText+" ")+C.hurtText(d);snd(C.sndHurt);
+   if(!RM){const v=document.createElement("div");v.className="cl-flash";document.body.appendChild(v);setTimeout(()=>v.remove(),600)}
+   if(R.hp<=0&&R.hold){msg+=` ${C.reviveText}`;R.hold=null;R.hp=C.reviveHp;R.sh=0;setTimeout(()=>snd(C.sndHeal),500)}}
+  try{window.__alog&&__alog("climb-"+(R.st+1),q,ok)}catch(e){}
+  paintHp();const out=R.hp<=0,last=R.i+1>=s.n,won=last&&R.st+1>=C.stages.length&&!out;
+  document.getElementById("after").innerHTML=`<div class="explain" style="border-color:${ok?"var(--right)":"var(--wrong)"}">
+    <span class="verdict" style="color:${ok?"var(--right)":"var(--wrong)"}">${ok?"Hit!":btn?"Missed.":"Time's up!"}${msg?` <span class="cl-msg">${msg}</span>`:""}</span>
+    <p>${esc(q.e)}</p><span class="src">${q.gen?"":esc(q.id)+" · "}Source: ${srcLink(q.s)}${q.gen?"":` · <button class="rep-btn" type="button" data-q="${esc(q.id)}" aria-label="Report this question">🚩 Report</button>`}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="next">${out?"See how you did":won?C.winBtn:last?"Clear the stage":"Next question"}</button></div>`;
+  const nb=document.getElementById("next");nb.focus();
+  nb.onclick=()=>{if(out)return end(false);if(last&&s.onClear)s.onClear(R);if(won)return end(true);if(last){R.st++;return stageCard()}R.i++;question()}}
+ function end(won){stop();const s=stats(),reached=won?C.stages.length:R.st+1;s.clRuns++;if(won){s.clWins++;if(!R.miss)s.clFlawless++;if(!R.items)s.clNoItems++}
+  s.clBest=Math.max(s.clBest,reached);s.clBadges+=R.badges.length;put(KEY,s);
+  const where=C.stages[Math.min(reached,C.stages.length)-1].name,place=alive();
+  if(R.daily){const all=J(DKEY)||{};all[today()]={won,where,place,right:R.right,total:R.total,stage:reached};const ks=Object.keys(all).sort();while(ks.length>30)delete all[ks.shift()];put(DKEY,all)}
+  const share=`${C.shareTitle}${R.daily?" · "+today():" (practice)"}\n${won?C.winShare:C.loseShare(where,place)}\n${R.right}/${R.total} right${R.badges.length?` · ${R.badges.length} badge${R.badges.length>1?"s":""}`:""}`;
+  if(won){snd(C.sndWin);if(!RM&&typeof confetti==="function")try{confetti(2600,120)}catch(e){}}else snd(C.sndLose);
+  mus(C.music.lobby);
+  app.innerHTML=`<div class="cl-end ${won?"win":"lose"}">${won?C.winHTML:C.loseHTML(where,place)}${R.badges.length?`<div class="cl-badges">${R.badges.map(b=>C.badgeHTML(b)).join("")}</div>`:""}</div>
+   <div class="estats"><div class="estat"><span>This run</span><b>${R.right}/${R.total}</b></div><div class="estat"><span>${C.winWord}s</span><b>${s.clWins}</b></div><div class="estat"><span>Runs</span><b>${s.clRuns}</b></div></div>
+   <pre class="share" id="share">${esc(share)}</pre>
+   <div class="row"><button class="btn" id="copy">Copy result</button><button class="btn ghost" id="again">Practice run</button><button class="btn ghost" id="back">Back</button><span class="toast" id="toast"></span></div>`;
+  document.getElementById("copy").onclick=()=>copyText(share,"toast",document.getElementById("share"));
+  document.getElementById("again").onclick=()=>{view();document.getElementById("cl-go").click()};
+  document.getElementById("back").onclick=view;S={mode:"climb-end"};
+  try{window.gameAch&&gameAch.check()}catch(e){}}
+ tab.className="tab";tab.setAttribute("role","tab");tab.id="tab-climb";tab.dataset.v="climb";tab.textContent=C.name;
+ const et=document.getElementById("tab-endless");et?et.after(tab):document.querySelector(".tabs").appendChild(tab);
+ tab.onclick=()=>{view();scrollTo({top:0});snd("tab")};
+ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".tab");if(t&&t!==tab)stop()},true);
+ window.__climb={view,stats,cur:()=>R&&R.cur,run:()=>R};
 })();
 /* XP and levels: worked out from everything saved on this device (dailies, the answer log, Endless,
    achievements, secrets, collections), so play from before levels existed counts and synced saves add up. */
@@ -1972,7 +2195,7 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const C={pfx:"pokecatch",dayPfx:"pokecatch1",ekey:"pokecatch:endless",delay:250,cap:100,
  reach:l=>{const n=l-1;return Math.round(250*n+80*n*n+.7*n*n*n)},
  right:{e:60,m:90,h:120,x:150},wrong:0,mainDone:300,setDone:120,mainPerfect:180,setPerfect:60,oldRight:45,oldWrong:0,
- mile:450,secret:750,coll:{caught:10,mastered:50,regionDone:2500,regionMaster:5000,badges:1000},
+ climb:{mult:[1,1.2,1.4,1.7,2,2.5],win:800,label:"Champion Road"},mile:450,secret:750,coll:{caught:10,mastered:50,regionDone:2500,regionMaster:5000,badges:1000},
  extra:()=>{let d={};try{d=JSON.parse(localStorage.getItem("pokecatch:dex")||"{}")||{}}catch(e){}return {mastered:Object.values(d).filter(e=>e&&e[0]>=5).length}},
  title:"Trainer level",unit:"EXP",otherLabel:"Topics, Seasons and Who's That",findLabel:"Wild questions",upSound:"dexMaster",
  stripHTML:(I,f)=>`<span class="xp-lv">Lv.${I.l}</span><span class="xp-mid"><span class="xp-row"><span class="xp-lbl">EXP</span><span class="xp-track"><span class="xp-fill" style="width:${I.pct}%"></span></span></span><span class="xp-n">${I.max?"MAX LEVEL":`${f(I.into)} / ${f(I.need)}`}</span></span>`,
@@ -1983,7 +2206,7 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
   icon:`<svg class="xp-candy-i" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 3l7 5-7 5z" fill="#8fd0ff" stroke="#1d2a4d" stroke-width="1.4" stroke-linejoin="round"/><path d="M28 3l-7 5 7 5z" fill="#8fd0ff" stroke="#1d2a4d" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="15" cy="8" rx="7" ry="6" fill="#4a7fe0" stroke="#1d2a4d" stroke-width="1.4"/><path d="M11 5.5q4-2 8 0" fill="none" stroke="#bfe2ff" stroke-width="1.6" stroke-linecap="round"/></svg>`},
  how:[`Every right answer: 60 EXP for a ${TIERS.e.tier} question, up to 150 for a ${TIERS.x.tier}.`,
   `Finish the Daily Catch: +300 (and +180 more if it's perfect). Other daily sets: +120, perfect +60.`,
-  `Endless, Topics, Seasons, Who's That and wild questions in the tall grass all count, one answer at a time.`,
+  `Champion Road pays more the further you get (up to 2.5×), plus +800 for becoming Champion.`,`Endless, Topics, Seasons, Who's That and wild questions in the tall grass all count, one answer at a time.`,
   `Achievements +450, secrets +750, every Pokémon caught +10, mastered +50, a full region +2,500 (mastered +5,000), badges +1,000.`,
   `Rare Candy doubles your EXP for 15 minutes. You get one for every Pokémon you master.`,`Each level takes more EXP than the last, up to Level 100.`],
  rewardsNote:"Rewards are on the way: region backgrounds and songs up to Level 45 for now. Keep leveling past that and you'll unlock the later ones as soon as they're added.",
@@ -2020,7 +2243,7 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const dayRe=new RegExp("^"+C.dayPfx+":(\\d{4}-\\d{2}-\\d{2}):(main|e|m|h|x)$");
  const tierOf=(id,set)=>{const q=QBYID[id];return q&&C.right[q.t]!=null?q.t:(set&&set!=="main"?set:"m")};
  function tally(){
-  const T={daily:0,bonus:0,endless:0,finds:0,other:0,old:0,ach:0,sec:0,coll:0,candy:0,answers:0},got=new Set();
+  const T={daily:0,bonus:0,climb:0,endless:0,finds:0,other:0,old:0,ach:0,sec:0,coll:0,candy:0,answers:0},got=new Set();
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(dayRe);if(!m)continue;const v=J(k);
    if(!v||!Array.isArray(v.ids)||!Array.isArray(v.marks))continue;const set=m[2];
    v.ids.forEach(id=>got.add(m[1]+"|"+set+"|"+id));v.marks.forEach((ok,j)=>{T.daily+=ok?C.right[tierOf(v.ids[j],set)]:C.wrong;T.answers++});
@@ -2030,13 +2253,15 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
    const ds=mode==="main"?"main":mode.startsWith("daily-")?mode.slice(6):null;
    if(ds){if(!got.has(d+"|"+ds+"|"+id)){T.daily+=ok?C.right[tierOf(id,ds)]:C.wrong;T.answers++}continue}  // a set still being played counts right away
    if(mode.startsWith("daily"))continue;const xp=ok?C.right[tierOf(id)]:C.wrong;T.answers++;
+   const cm=C.climb&&mode.match(/^climb-(\d+)$/);if(cm){T.climb+=Math.round(xp*(C.climb.mult[+cm[1]-1]||1));continue}
    if(mode==="endless"){T.endless+=xp;ok?eR++:eW++}else if(mode==="crate"||mode==="grass")T.finds+=xp;else T.other+=xp}
   const E=J(C.ekey)||{};const preR=Math.max(0,(E.right||0)-eR),preW=Math.max(0,((E.total||0)-(E.right||0))-eW);
   T.old=preR*C.oldRight+preW*C.oldWrong;T.answers+=preR+preW;
+  if(C.climb)T.climb+=((J(P+":climb")||{}).clWins||0)*C.climb.win;
   T.ach=((J(P+":ach")||[]).length)*C.mile;T.sec=((J(P+":secrets")||[]).length)*C.secret;
   const cs=Object.assign({},J(P+":collsum")||{},C.extra?C.extra():{});for(const k in C.coll)T.coll+=(+cs[k]||0)*C.coll[k];
   if(C.candy){const c=J(CANDY)||{};T.candy=+c.xp||0}
-  T.base=T.daily+T.bonus+T.endless+T.finds+T.other+T.old+T.ach+T.sec+T.coll;T.total=T.base+T.candy;return T}
+  T.base=T.daily+T.bonus+T.climb+T.endless+T.finds+T.other+T.old+T.ach+T.sec+T.coll;T.total=T.base+T.candy;return T}
  const reach=C.reach,levelOf=t=>{let l=1;while((!C.cap||l<C.cap)&&reach(l+1)<=t)l++;return l};
  const info=t=>{const l=levelOf(t),max=C.cap&&l>=C.cap,a=reach(l),b=max?a:reach(l+1);return {l,max,into:t-a,need:b-a,pct:max?100:Math.min(100,100*(t-a)/(b-a))}};
  /* the level strip under the header */
@@ -2080,7 +2305,7 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
   else if(t<seen){try{localStorage.setItem(SEEN,JSON.stringify(t))}catch(e){}}last=t}
  Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===localStorage&&typeof k==="string"&&k!==SEEN&&(k.startsWith(P+":")||k.startsWith(C.dayPfx+":"))){clearTimeout(timer);timer=setTimeout(()=>check(false,true),C.delay)}};
  /* the Levels page */
- const ROWS=[["daily","Daily sets"],["bonus","Finishing and perfect sets"],["endless","Endless"],["other",C.otherLabel],["finds",C.findLabel],["old","Endless from before levels"],["ach","Achievements"],["sec","Secrets"],["coll","Collections"],["candy","Rare Candy (double EXP)"]];
+ const ROWS=[["daily","Daily sets"],["bonus","Finishing and perfect sets"],["climb",C.climb?C.climb.label:""],["endless","Endless"],["other",C.otherLabel],["finds",C.findLabel],["old","Endless from before levels"],["ach","Achievements"],["sec","Secrets"],["coll","Collections"],["candy","Rare Candy (double EXP)"]];
  function view(){const T=tally(),I=info(T.total);
   app.innerHTML=`<div id="xp-root"><h2>${C.title}</h2><div class="xp-big">${C.bigHTML(I,fmt)}</div>
    <div class="xp-track xp-track-lg"><span class="xp-fill" style="width:${I.pct}%"></span></div>
