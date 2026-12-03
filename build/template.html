@@ -1760,6 +1760,12 @@ const D={
   retro(){noise({dur:.03,vol:.25,type:"bandpass",freq:1500,q:4});tone({t:.05,f:60,type:"square",dur:.1,vol:.06});[[.3,84,.08],[.4,88,.08],[.5,96,.5]].forEach(([t,n,d])=>tone({t,n,type:"pulse",dur:d,vol:.1}))},
   colour(){[96,88,84].forEach((n,i)=>tone({t:i*.08,n,type:"pulse",dur:.07,vol:.08}));noise({t:.24,dur:.4,vol:.08,type:"bandpass",freq:500,sweep:7000,q:2});
    [[.3,"square",72],[.36,"pulse",76],[.42,"triangle",79],[.48,"pulse",84]].forEach(([t,type,n])=>tone({t,n,type,dur:.6,vol:.07}));[96,100,103,108].forEach((n,i)=>tone({t:.55+i*.05,n,type:"triangle",dur:.35,vol:.05}))},
+  newYear(){const N=[[0,79,.1],[.12,79,.1],[.24,79,.1],[.36,84,.5],[.9,88,.18],[1.1,86,.18],[1.3,84,.18],[1.5,91,.6],[2.15,89,.14],[2.3,88,.14],[2.45,86,.14],[2.6,91,1.3]];
+   N.forEach(([t,n,d])=>{tone({t,n,type:"square",dur:d,vol:.07});tone({t,n:n-12,type:"pulse",dur:d,vol:.05})});
+   [[0,48],[.36,48],[.9,53],[1.5,55],[2.6,48]].forEach(([t,n])=>tone({t,n,type:"triangle",dur:.5,vol:.18}));
+   [72,76,79,84].forEach((n,i)=>tone({t:2.6+i*.04,n,type:"triangle",dur:1.4,vol:.07}));
+   [2.6,2.85,3.1,3.35].forEach(t=>noise({t,dur:.35,vol:.05,type:"bandpass",freq:5000,sweep:2000,q:1}))},
+  nyPop(){tone({f:130,slide:40,type:"triangle",dur:.25,vol:.25});noise({dur:.08,vol:.12,type:"bandpass",freq:900,q:.8});for(let i=0;i<6;i++)noise({t:.15+i*.05+Math.random()*.03,dur:.03,vol:.05,type:"highpass",freq:6000})},
   evolve(){let t=0,d=.2;for(let k=0;k<14;k++){tone({t,n:k%2?76:72,type:"pulse",dur:d*.8,vol:.09});tone({t,n:k%2?64:60,type:"triangle",dur:d*.8,vol:.15});t+=d;d=Math.max(.06,d*.85)}
    noise({t,dur:.25,vol:.2,freq:4000});[[0,72,.12],[.12,76,.12],[.24,79,.12],[.36,84,.12],[.48,83,.12],[.6,84,.6]].forEach(([o,n,dd])=>{tone({t:t+.1+o,n,dur:dd*.95,vol:.12});tone({t:t+.1+o,n:n-24,type:"triangle",dur:dd*.95,vol:.2})})},
 };
@@ -2007,6 +2013,41 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const fe=endlessAnswer;endlessAnswer=function(btn){const q=S&&S.cur,ok=!!q&&btn&&btn.dataset.o===q.a;const r=fe.apply(this,arguments);if(q)log("endless",q,ok);return r};
  const wrap=(o,mode)=>{const w=window[o];if(w&&w.collect&&!w.collect.__l){const f=w.collect;w.collect=function(q){if(!window.__nolog)log(mode,q,true);return f.apply(this,arguments)};w.collect.__l=1}};
  wrap("__locker","crate");wrap("__dex","grass");window.__alog=log;
+})();
+/* New Year's fireworks: the first time the game is opened on January 1 (local time), once per year. Tap to close. */
+(()=>{const C={pfx:"pokecatch",top:"Happy New Year!",snd:"evolve",ms:9000,colors:["#ffcb05","#e3350d","#3fc4f5","#48d068","#ff8bd0","#ffffff"],css:`#ny{position:fixed;inset:0;z-index:20000;pointer-events:none;transition:opacity .4s}
+#ny.out{opacity:0}#ny canvas{position:absolute;inset:0;width:100%;height:100%}
+.ny-t{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);text-align:center;color:#fff;pointer-events:auto;width:max-content;max-width:94vw;padding:14px 34px 16px;border-radius:18px;background:rgba(8,14,40,.6);animation:nyIn 1s ease-out both;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ny-x{position:absolute;top:6px;right:8px;border:0;background:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8;padding:4px}.ny-x:hover{opacity:1}
+.ny-t span{display:block;white-space:nowrap}.ny-t b{display:block;line-height:1}
+@keyframes nyIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){.ny-t{animation:none}}
+.ny-t span{font-family:var(--px,monospace);font-size:30px;color:#ffcb05}.ny-t b{font-family:var(--px,monospace);font-size:64px}`},K=C.pfx+":newyear";
+ function show(year){if(document.getElementById("ny"))return;year=year||new Date().getFullYear();
+  const RM=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const o=document.createElement("div");o.id="ny";o.setAttribute("role","dialog");o.setAttribute("aria-label",`Happy New Year ${year}`);
+  o.innerHTML=`<canvas aria-hidden="true"></canvas><div class="ny-t"><button class="ny-x" type="button" aria-label="Close">✕</button><span>${C.top}</span><b>${year}</b></div>`;
+  const st=document.createElement("style");st.textContent=C.css;o.appendChild(st);document.body.appendChild(o);
+  const cv=o.querySelector("canvas"),x=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);let W,H;
+  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
+  const cols=C.colors,P=[],R=[];let t0=performance.now(),next=0,raf,done=false;const phone=W<600;
+  try{window.SND&&SND.play("newYear")}catch(e){}let lastPop=0;
+  function launch(){R.push({x:W*(.15+Math.random()*.7),y:H,vx:(Math.random()-.5)*1.2,vy:-(H*.0105+Math.random()*H*.004),c:cols[Math.random()*cols.length|0],ty:H*(.15+Math.random()*.3)})}
+  function burst(r){const now=performance.now();if(now-lastPop>250){lastPop=now;try{window.SND&&SND.play("nyPop")}catch(e){}}const n=phone?46:80,ring=Math.random()<.35;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=ring?3.2:1+Math.random()*3.4;
+   P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c:Math.random()<.2?"#fff":r.c})}}
+  function frame(now){const el=now-t0;x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
+   if(el<C.ms&&now>next){launch();if(Math.random()<.4)launch();next=now+380+Math.random()*420}
+   for(let i=R.length-1;i>=0;i--){const r=R[i];r.x+=r.vx;r.y+=r.vy;r.vy+=.06;x.fillStyle=r.c;x.fillRect(r.x-1,r.y-1,2.5,5);if(r.vy>=0||r.y<=r.ty){burst(r);R.splice(i,1)}}
+   for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.life-=.012;
+    if(p.life<=0){P.splice(i,1);continue}x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill()}
+   x.globalAlpha=1;if(!done&&(el<C.ms||P.length||R.length))raf=requestAnimationFrame(frame)}
+  if(!RM)raf=requestAnimationFrame(frame);
+  const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);o.classList.add("out");removeEventListener("resize",size);setTimeout(()=>o.remove(),400)};
+  o.querySelector(".ny-x").onclick=close;addEventListener("keydown",function k(e){if(e.key==="Escape"||e.key==="Enter"){close();removeEventListener("keydown",k)}});
+  setTimeout(close,RM?6000:C.ms+3000)}
+ window.__ny={show};
+ const d=new Date();if(d.getMonth()===0&&d.getDate()===1){let last=null;try{last=localStorage.getItem(K)}catch(e){}
+  if(last!==String(d.getFullYear())){try{localStorage.setItem(K,String(d.getFullYear()))}catch(e){}setTimeout(()=>show(d.getFullYear()),700)}}
 })();
 /* Harder-and-harder mode: stages that climb in difficulty, with a health bar that wrong answers chip away at.
    Daily runs use a seed from the date, so everyone gets the same questions and loot that day. */
