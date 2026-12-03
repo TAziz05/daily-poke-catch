@@ -176,7 +176,7 @@ html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{ov
     <button class="tab" role="tab" id="tab-bank" data-v="bank">Question Bank</button>
   </nav>
   <main id="app" class="panel" aria-live="polite"></main>
-  <footer>Questions come from Bulbapedia, the official Pokédex on pokemon.com, the Pokémon Fandom wiki and Wikipedia. Every answer links its source.<br><br>Daily Poké Catch is an unofficial fan game. Pokémon and all related names are trademarks of Nintendo, Game Freak, Creatures Inc. and The Pokémon Company. This site is not affiliated with or endorsed by them.<br><br><details class="ver"><summary><span>v3.01 · update #11</span></summary><ol><li><b>v3.01</b> <span>2026-12-02</span> Play what&#x27;s missing: catch the rest of a region from the Pokédex. Official Pokédex colors with a Normal/Shiny switch, berries draw out wild ones for a minute, lighter confetti, and a fix for the page sometimes looking squished on phones</li><li><b>v3.00</b> <span>2026-11-28</span> The Pokédex and Badge Case: register every Pokémon you answer about, master them and whole regions, and earn 8 badges. 6 new achievements (including Gotta Catch &#x27;Em All), a cleaner tab layout and new collection sounds</li><li><b>v2.30</b> <span>2026-11-25</span> Real sky events: eclipses, blood moons, supermoons, blue moons and meteor showers on their real dates. Tap to skip the battle intro and catch, the full-moon shadow passes once per full moon with its own cry, and 8 new secrets (including First Catch for the quickest trainer after midnight)</li><li><b>v2.20</b> <span>2026-11-24</span> Real-time day and night: the sky, sun and moon follow your clock, and the music gets a night version. Your Daily stats and how everyone did today, plus 4 new secrets and 2 streak achievements</li><li><b>v2.11</b> <span>2026-11-23</span> Fixed the Arcanine questions: its Pokédex category is &quot;Legendary Pokémon&quot;, but it isn&#x27;t a Legendary</li><li><b>v2.10</b> <span>2026-11-22</span> Sound effects and music (off until you turn them on with the speaker button)</li><li><b>v2.01</b> <span>2026-11-21</span> Discord: /achievements, and progress in the Discord Activity is saved to your Discord account</li><li><b>v2.00</b> <span>2026-11-21</span> New look (battle screens, catch animations, night route with tall grass), an Achievements tab with 5 secrets to find, and a fix to the Alolan Rattata question</li><li><b>v1.02</b> <span>2026-10-30</span> Fixed repeating daily questions: nothing repeats until a difficulty&#x27;s whole pool has been played</li><li><b>v1.01</b> <span>2026-10-21</span> New logo: a ring of the 18 type colors</li><li><b>v1.00</b> <span>2026-10-20</span> Launch: Daily Catch, By Difficulty, Generations &amp; Topics, Who&#x27;s That Pokémon?, Endless, Question Bank, Sync devices and the Discord bot</li></ol></details><button class="syncbtn" id="syncBtn" type="button">Sync devices</button><br><span class="credit">Coded with Claude (Opus 5.5) by Anthropic</span></footer>
+  <footer>Questions come from Bulbapedia, the official Pokédex on pokemon.com, the Pokémon Fandom wiki and Wikipedia. Every answer links its source.<br><br>Daily Poké Catch is an unofficial fan game. Pokémon and all related names are trademarks of Nintendo, Game Freak, Creatures Inc. and The Pokémon Company. This site is not affiliated with or endorsed by them.<br><br><details class="ver"><summary><span>v4.00 · update #12</span></summary><ol><li><b>v4.00</b> <span>2026-12-03</span> Trainer levels: every right answer earns EXP up to Level 100, everything you played before counts, and Rare Candy now doubles EXP for 15 minutes</li><li><b>v3.01</b> <span>2026-12-02</span> Play what&#x27;s missing: catch the rest of a region from the Pokédex. Official Pokédex colors with a Normal/Shiny switch, berries draw out wild ones for a minute, lighter confetti, and a fix for the page sometimes looking squished on phones</li><li><b>v3.00</b> <span>2026-11-28</span> The Pokédex and Badge Case: register every Pokémon you answer about, master them and whole regions, and earn 8 badges. 6 new achievements (including Gotta Catch &#x27;Em All), a cleaner tab layout and new collection sounds</li><li><b>v2.30</b> <span>2026-11-25</span> Real sky events: eclipses, blood moons, supermoons, blue moons and meteor showers on their real dates. Tap to skip the battle intro and catch, the full-moon shadow passes once per full moon with its own cry, and 8 new secrets (including First Catch for the quickest trainer after midnight)</li><li><b>v2.20</b> <span>2026-11-24</span> Real-time day and night: the sky, sun and moon follow your clock, and the music gets a night version. Your Daily stats and how everyone did today, plus 4 new secrets and 2 streak achievements</li><li><b>v2.11</b> <span>2026-11-23</span> Fixed the Arcanine questions: its Pokédex category is &quot;Legendary Pokémon&quot;, but it isn&#x27;t a Legendary</li><li><b>v2.10</b> <span>2026-11-22</span> Sound effects and music (off until you turn them on with the speaker button)</li><li><b>v2.01</b> <span>2026-11-21</span> Discord: /achievements, and progress in the Discord Activity is saved to your Discord account</li><li><b>v2.00</b> <span>2026-11-21</span> New look (battle screens, catch animations, night route with tall grass), an Achievements tab with 5 secrets to find, and a fix to the Alolan Rattata question</li><li><b>v1.02</b> <span>2026-10-30</span> Fixed repeating daily questions: nothing repeats until a difficulty&#x27;s whole pool has been played</li><li><b>v1.01</b> <span>2026-10-21</span> New logo: a ring of the 18 type colors</li><li><b>v1.00</b> <span>2026-10-20</span> Launch: Daily Catch, By Difficulty, Generations &amp; Topics, Who&#x27;s That Pokémon?, Endless, Question Bank, Sync devices and the Discord bot</li></ol></details><button class="syncbtn" id="syncBtn" type="button">Sync devices</button><br><span class="credit">Coded with Claude (Opus 5.5) by Anthropic</span></footer>
 </div>
 
 <script>
@@ -566,7 +566,7 @@ function syncView(){
     navigator.clipboard.writeText(code).then(()=>t.textContent="Copied").catch(()=>{const el=document.getElementById("sync-code");el.focus();el.select();t.textContent="Selected; press Ctrl/Cmd+C"})};
   document.getElementById("sync-load").onclick=()=>{const t=document.getElementById("sync-t2");
     try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("sync-paste").value.trim()))));
-      if(!o||!o.d)throw 0;let added=0;const PF="pokecatch:",MG={alog:"l",secrets:"u",ach:"u",eggcounts:"m",locker:"m",badgepts:"m",dex:"d"};
+      if(!o||!o.d)throw 0;let added=0;const PF="pokecatch:",MG={alog:"l",secrets:"u",ach:"u",eggcounts:"m",locker:"m",badgepts:"m",dex:"d",candy:"m"};
       for(const [k,v] of Object.entries(o.d)){if(!k.startsWith("pokecatch"))continue;const cur=localStorage.getItem(k);
         if(k===EKEY){const a=JSON.parse(cur||"{}"),b=JSON.parse(v||"{}");
           const m={best:Math.max(a.best||0,b.best||0),...((b.total||0)>(a.total||0)?{right:b.right||0,total:b.total||0}:{right:a.right||0,total:a.total||0})};
@@ -1985,6 +1985,140 @@ const _a=answer;answer=function(){after=null;_a.apply(this,arguments)};
  const fe=endlessAnswer;endlessAnswer=function(btn){const q=S&&S.cur,ok=!!q&&btn&&btn.dataset.o===q.a;const r=fe.apply(this,arguments);if(q)log("endless",q,ok);return r};
  const wrap=(o,mode)=>{const w=window[o];if(w&&w.collect&&!w.collect.__l){const f=w.collect;w.collect=function(q){log(mode,q,true);return f.apply(this,arguments)};w.collect.__l=1}};
  wrap("__locker","crate");wrap("__dex","grass");
+})();
+/* XP and levels: worked out from everything saved on this device (dailies, the answer log, Endless,
+   achievements, secrets, collections), so play from before levels existed counts and synced saves add up. */
+(()=>{if(typeof QBYID==="undefined"||typeof dayKey==="undefined"||!document.querySelector("header"))return;
+ const C={pfx:"pokecatch",dayPfx:"pokecatch1",ekey:"pokecatch:endless",delay:250,cap:100,
+ reach:l=>{const n=l-1;return Math.round(250*n+80*n*n+.7*n*n*n)},
+ right:{e:60,m:90,h:120,x:150},wrong:0,mainDone:300,setDone:120,mainPerfect:180,setPerfect:60,oldRight:45,oldWrong:0,
+ mile:450,secret:750,coll:{caught:10,mastered:50,regionDone:2500,regionMaster:5000,badges:1000},
+ extra:()=>{let d={};try{d=JSON.parse(localStorage.getItem("pokecatch:dex")||"{}")||{}}catch(e){}return {mastered:Object.values(d).filter(e=>e&&e[0]>=5).length}},
+ title:"Trainer level",unit:"EXP",otherLabel:"Topics, Seasons and Who's That",findLabel:"Wild questions",upSound:"dexMaster",
+ stripHTML:(I,f)=>`<span class="xp-lv">Lv.${I.l}</span><span class="xp-mid"><span class="xp-row"><span class="xp-lbl">EXP</span><span class="xp-track"><span class="xp-fill" style="width:${I.pct}%"></span></span></span><span class="xp-n">${I.max?"MAX LEVEL":`${f(I.into)} / ${f(I.need)}`}</span></span>`,
+ bigHTML:(I,f)=>`<span class="xp-lv xp-lv-lg">Lv.${I.l}</span><span class="xp-big-n">${I.max?"Max level":`${f(I.into)} / ${f(I.need)} EXP`}</span>`,
+ upHTML:(a,b)=>`<div class="xp-up-in"><p>Your trainer level grew to <b>Lv.${b}</b>!</p><span class="arrow"></span></div>`,
+ welcomeTop:I=>`<span class="xp-lv xp-lv-lg" style="margin:0 auto 6px">Lv.${I.l}</span>`,
+ candy:{earned:()=>{let d={};try{d=JSON.parse(localStorage.getItem("pokecatch:dex")||"{}")||{}}catch(e){}return Object.values(d).filter(e=>e&&e[0]>=5).length},
+  icon:`<svg class="xp-candy-i" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 3l7 5-7 5z" fill="#8fd0ff" stroke="#1d2a4d" stroke-width="1.4" stroke-linejoin="round"/><path d="M28 3l-7 5 7 5z" fill="#8fd0ff" stroke="#1d2a4d" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="15" cy="8" rx="7" ry="6" fill="#4a7fe0" stroke="#1d2a4d" stroke-width="1.4"/><path d="M11 5.5q4-2 8 0" fill="none" stroke="#bfe2ff" stroke-width="1.6" stroke-linecap="round"/></svg>`},
+ how:[`Every right answer: 60 EXP for a ${TIERS.e.tier} question, up to 150 for a ${TIERS.x.tier}.`,
+  `Finish the Daily Catch: +300 (and +180 more if it's perfect). Other daily sets: +120, perfect +60.`,
+  `Endless, Topics, Seasons, Who's That and wild questions in the tall grass all count, one answer at a time.`,
+  `Achievements +450, secrets +750, every Pokémon caught +10, mastered +50, a full region +2,500 (mastered +5,000), badges +1,000.`,
+  `Rare Candy doubles your EXP for 15 minutes. You get one for every Pokémon you master.`,`Each level takes more EXP than the last, up to Level 100.`],
+ rewardsNote:"Rewards are on the way: region backgrounds and songs up to Level 45 for now. Keep leveling past that and you'll unlock the later ones as soon as they're added.",
+ css:`.xp-strip{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:6px 12px 6px 8px;border:3px solid var(--frame,#2b2f4a);border-radius:10px;background:#fffdf3;color:#1d2a4d;cursor:pointer;font:inherit;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.xp-strip:hover{background:#fff}.xp-strip:focus-visible{outline:3px solid #ffcb05;outline-offset:2px}
+.xp-lv{font-family:var(--px,monospace);font-weight:700;font-size:22px;line-height:1;white-space:nowrap;flex:none;min-width:62px}
+.xp-lv-lg{font-size:34px}
+.xp-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.xp-row{display:flex;align-items:center;gap:6px}
+.xp-lbl{font-family:var(--px,monospace);font-weight:700;font-size:12px;color:#e0a92a;background:#2b2f4a;padding:1px 5px;border-radius:4px;line-height:1.2}
+.xp-track{display:block;flex:1;height:8px;border-radius:4px;background:#4a5068;border:2px solid #2b2f4a;overflow:hidden;box-sizing:content-box}
+.xp-fill{display:block;height:100%;background:#3fc4f5;transition:width .6s steps(12)}
+.xp-n{font-family:var(--px,monospace);font-size:14px;text-align:right}.xp-strip{position:relative}.xp-boost{position:absolute;top:-11px;right:10px;background:#4a7fe0;color:#fff;border:2px solid #2b2f4a;border-radius:6px;padding:0 6px;font-family:var(--px,monospace);font-size:13px;line-height:18px}
+.xp-track-lg{height:14px!important}
+.xp-big{display:flex;align-items:baseline;gap:14px;margin:6px 0 12px}.xp-big-n{font-family:var(--px,monospace);font-size:20px}
+.xp-tab{width:100%;border-collapse:collapse}.xp-tab td{padding:7px 4px;border-bottom:1px solid #e3e9f5}.xp-tab td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.xp-how{padding-left:20px;margin:6px 0}.xp-how li{margin:6px 0}
+.xp-candy{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px;border:3px solid #2b2f4a;border-radius:10px;background:#eef6ff;margin:0 0 6px}
+.xp-candy>div{flex:1 1 200px;display:flex;flex-direction:column}.xp-candy .btn{margin-left:auto}.xp-candy span{font-size:14px;color:#4a5578}.xp-candy-i{width:44px;height:24px;flex:none}
+.xp-pill{position:fixed;left:50%;top:14px;transform:translate(-50%,0);z-index:9998;padding:8px 16px;border:3px solid #2b2f4a;border-radius:10px;background:#fffdf3;color:#1d7fb8;font-family:var(--px,monospace);font-weight:700;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.25);pointer-events:none;transition:opacity .3s,transform .3s}
+.xp-pill.out{opacity:0;transform:translate(-50%,-10px)}
+.xp-up{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;cursor:pointer;width:min(420px,calc(100vw - 24px));animation:xpIn .3s steps(5)}
+.xp-up-in{position:relative;background:#fffdf3;border:4px solid #2b2f4a;border-radius:10px;padding:14px 40px 14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.xp-up-in::before{content:"";position:absolute;inset:4px;border:2px solid #d2d9ef;border-radius:6px;pointer-events:none}
+.xp-up-in p{margin:0;font-family:var(--px,monospace);font-size:20px;color:#1d2a4d;position:relative}
+.xp-up-in .arrow{position:absolute;right:16px;bottom:12px;border:7px solid transparent;border-top:9px solid #e3350d}
+.xp-up.out{opacity:0;transform:translate(-50%,-14px);transition:.28s}
+@keyframes xpIn{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
+.xp-wel{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(5,12,35,.55);padding:16px}
+.xp-wel-card{max-width:380px;background:#fffdf3;color:#1d2a4d;border:4px solid #2b2f4a;border-radius:12px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.xp-wel-card h3{margin:4px 0 8px;font-family:var(--px,monospace);font-size:24px}
+@media (prefers-reduced-motion:reduce){.xp-up{animation:none}.xp-fill{transition:none}}`};
+ const U=C.unit||"XP",P=C.pfx,SEEN=P+":xpseen",BASE=P+":xpbase",BOOST=15*60e3,CANDY=P+":candy",fmt=n=>Math.round(n).toLocaleString();
+ const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+ const dayRe=new RegExp("^"+C.dayPfx+":(\\d{4}-\\d{2}-\\d{2}):(main|e|m|h|x)$");
+ const tierOf=(id,set)=>{const q=QBYID[id];return q&&C.right[q.t]!=null?q.t:(set&&set!=="main"?set:"m")};
+ function tally(){
+  const T={daily:0,bonus:0,endless:0,finds:0,other:0,old:0,ach:0,sec:0,coll:0,candy:0,answers:0},got=new Set();
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(dayRe);if(!m)continue;const v=J(k);
+   if(!v||!Array.isArray(v.ids)||!Array.isArray(v.marks))continue;const set=m[2];
+   v.ids.forEach(id=>got.add(m[1]+"|"+set+"|"+id));v.marks.forEach((ok,j)=>{T.daily+=ok?C.right[tierOf(v.ids[j],set)]:C.wrong;T.answers++});
+   if(v.marks.length&&v.marks.length>=v.ids.length){T.bonus+=set==="main"?C.mainDone:C.setDone;if(v.marks.every(Boolean))T.bonus+=set==="main"?C.mainPerfect:C.setPerfect}}
+  const L=J(P+":alog")||{};let eR=0,eW=0;
+  for(const d in L)for(const s of (L[d]||[])){const p=String(s).split("|");if(p.length<3)continue;const ok=p.pop()==="1",id=p.pop(),mode=p.join("|");
+   const ds=mode==="main"?"main":mode.startsWith("daily-")?mode.slice(6):null;
+   if(ds){if(!got.has(d+"|"+ds+"|"+id)){T.daily+=ok?C.right[tierOf(id,ds)]:C.wrong;T.answers++}continue}  // a set still being played counts right away
+   if(mode.startsWith("daily"))continue;const xp=ok?C.right[tierOf(id)]:C.wrong;T.answers++;
+   if(mode==="endless"){T.endless+=xp;ok?eR++:eW++}else if(mode==="crate"||mode==="grass")T.finds+=xp;else T.other+=xp}
+  const E=J(C.ekey)||{};const preR=Math.max(0,(E.right||0)-eR),preW=Math.max(0,((E.total||0)-(E.right||0))-eW);
+  T.old=preR*C.oldRight+preW*C.oldWrong;T.answers+=preR+preW;
+  T.ach=((J(P+":ach")||[]).length)*C.mile;T.sec=((J(P+":secrets")||[]).length)*C.secret;
+  const cs=Object.assign({},J(P+":collsum")||{},C.extra?C.extra():{});for(const k in C.coll)T.coll+=(+cs[k]||0)*C.coll[k];
+  if(C.candy){const c=J(CANDY)||{};T.candy=+c.xp||0}
+  T.base=T.daily+T.bonus+T.endless+T.finds+T.other+T.old+T.ach+T.sec+T.coll;T.total=T.base+T.candy;return T}
+ const reach=C.reach,levelOf=t=>{let l=1;while((!C.cap||l<C.cap)&&reach(l+1)<=t)l++;return l};
+ const info=t=>{const l=levelOf(t),max=C.cap&&l>=C.cap,a=reach(l),b=max?a:reach(l+1);return {l,max,into:t-a,need:b-a,pct:max?100:Math.min(100,100*(t-a)/(b-a))}};
+ /* the level strip under the header */
+ const st=document.createElement("style");st.textContent=C.css;document.head.appendChild(st);
+ const strip=document.createElement("button");strip.className="xp-strip";strip.type="button";
+ document.querySelector("header").after(strip);
+ function paint(t){const I=info(t);strip.setAttribute("aria-label",`Level ${I.l}${I.max?", max level":`, ${fmt(I.into)} of ${fmt(I.need)} ${U} to the next level`}. Open levels.`);
+  strip.innerHTML=C.stripHTML(I,fmt)+boostHTML()}
+ const boostLeft=()=>C.candy?Math.max(0,((J(CANDY)||{}).until||0)-Date.now()):0;
+ const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+ function boostHTML(){const l=boostLeft();return l?`<span class="xp-boost" title="Rare Candy: double ${U}">2× ${mmss(l)}</span>`:""}
+ let tick=null;function ticker(){clearInterval(tick);if(!boostLeft())return;tick=setInterval(()=>{const b=strip.querySelector(".xp-boost"),l=boostLeft();
+  if(!l){clearInterval(tick);paint(last||0);if(document.getElementById("xp-root"))view();return}if(b)b.textContent="2× "+mmss(l);const v=document.getElementById("xp-boost-t");if(v)v.textContent=mmss(l)},1000)}
+ /* +XP pill and level-up banner */
+ let pill=null,pillT,pillSum=0;
+ function plus(n,dbl){pillSum=pill?pillSum+n:n;if(!pill){pill=document.createElement("div");pill.className="xp-pill";pill.setAttribute("aria-hidden","true");document.body.appendChild(pill)}
+  pill.textContent=`+${fmt(pillSum)} ${U}`+(dbl?" (2×)":"");pill.classList.remove("out");pill.animate([{transform:"translate(-50%,8px) scale(.92)",opacity:.4},{transform:"translate(-50%,0) scale(1)",opacity:1}],{duration:220,easing:"ease-out"});
+  clearTimeout(pillT);pillT=setTimeout(()=>{const p=pill;if(!p)return;p.classList.add("out");setTimeout(()=>p.remove(),300);pill=null},1900)}
+ let bannerQ=[],bannerOn=false;
+ function levelUp(from,to){bannerQ.push([from,to]);if(!bannerOn)nextBanner()}
+ function nextBanner(){const n=bannerQ.shift();if(!n){bannerOn=false;return}bannerOn=true;const [from,to]=n;if(pill){pill.remove();pill=null}
+  const d=document.createElement("div");d.className="xp-up";d.setAttribute("role","status");d.innerHTML=C.upHTML(from,to);document.body.appendChild(d);
+  try{window.SND&&SND.play(C.upSound)}catch(e){}
+  const R=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(!R&&typeof confetti==="function"&&!document.querySelector(".vr"))try{confetti(1300,50)}catch(e){}
+  const close=()=>{if(!d.isConnected)return;d.classList.add("out");setTimeout(()=>{d.remove();nextBanner()},280)};d.onclick=close;setTimeout(close,3400)}
+ /* welcome: XP for everything played before levels existed */
+ function welcome(t){const I=info(t),T=tally();const o=document.createElement("div");o.className="xp-wel";o.setAttribute("role","dialog");o.setAttribute("aria-label","Levels are here");
+  o.innerHTML=`<div class="xp-wel-card">${C.welcomeTop(I)}<h3>Levels are here!</h3><p>Everything you played before today still counts. You earned <b>${fmt(t)} ${U}</b> from ${fmt(T.answers)} answers, plus your achievements, secrets and collections.</p>
+   <p class="muted" style="font-size:14px">From now on, every answer in every mode gives ${U}. Tap the level bar any time to see where it came from.</p><button class="btn" type="button">Nice!</button></div>`;
+  document.body.appendChild(o);const b=o.querySelector("button");b.focus();b.onclick=()=>{o.remove();try{window.SND&&SND.play(C.upSound)}catch(e){}}}
+ /* keep it up to date: anything that saves game data triggers a quiet recount */
+ let last=null,timer=null;
+ const si=Storage.prototype.setItem;
+ function check(quiet,live){const T=tally();let t=T.total,dbl=false;const seen=J(SEEN);
+  if(C.candy){const bs=J(BASE),c=J(CANDY)||{};   // while a Rare Candy is active, new EXP counts twice
+   if(live&&bs!=null&&T.base>bs&&Date.now()<(c.until||0)&&!info(t).max){c.xp=(+c.xp||0)+(T.base-bs);try{si.call(localStorage,CANDY,JSON.stringify(c))}catch(e){}t+=T.base-bs;dbl=true}
+   try{si.call(localStorage,BASE,JSON.stringify(T.base))}catch(e){}}
+  paint(t);if(document.getElementById("xp-root"))view();
+  if(seen==null){try{localStorage.setItem(SEEN,JSON.stringify(t))}catch(e){}if(t>0&&!quiet)setTimeout(()=>welcome(t),600);last=t;return}
+  if(t>seen){if(!quiet){plus(t-seen,dbl);const a=levelOf(seen),b=levelOf(t);if(b>a)setTimeout(()=>levelUp(a,b),450)}try{localStorage.setItem(SEEN,JSON.stringify(t))}catch(e){}}
+  else if(t<seen){try{localStorage.setItem(SEEN,JSON.stringify(t))}catch(e){}}last=t}
+ Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===localStorage&&typeof k==="string"&&k!==SEEN&&(k.startsWith(P+":")||k.startsWith(C.dayPfx+":"))){clearTimeout(timer);timer=setTimeout(()=>check(false,true),C.delay)}};
+ /* the Levels page */
+ const ROWS=[["daily","Daily sets"],["bonus","Finishing and perfect sets"],["endless","Endless"],["other",C.otherLabel],["finds",C.findLabel],["old","Endless from before levels"],["ach","Achievements"],["sec","Secrets"],["coll","Collections"],["candy","Rare Candy (double EXP)"]];
+ function view(){const T=tally(),I=info(T.total);
+  app.innerHTML=`<div id="xp-root"><h2>${C.title}</h2><div class="xp-big">${C.bigHTML(I,fmt)}</div>
+   <div class="xp-track xp-track-lg"><span class="xp-fill" style="width:${I.pct}%"></span></div>
+   <p class="muted" style="margin:8px 0 16px">${I.max?`You've reached the max level. Total: <b>${fmt(T.total)} ${U}</b>.`:`<b>${fmt(I.need-I.into)} ${U}</b> to Level ${I.l+1}. Total: ${fmt(T.total)} ${U}.`}</p>
+   ${C.candy?candyHTML(T,I):""}
+   <h3 class="ach-h">Where your ${U} came from</h3><table class="xp-tab">${ROWS.filter(([k])=>T[k]).map(([k,n])=>`<tr><td>${n}</td><td>${fmt(T[k])}</td></tr>`).join("")||`<tr><td>Nothing yet. Play a set to start leveling up!</td><td></td></tr>`}</table>
+   <h3 class="ach-h">How to earn ${U}</h3><ul class="xp-how">${C.how.map(h=>`<li>${h}</li>`).join("")}</ul>
+   <p class="muted" style="font-size:14px;margin-top:14px">${C.rewardsNote}</p></div>`;
+  const cb=document.getElementById("xp-candy");if(cb)cb.onclick=useCandy}
+ function candies(){const e=C.candy.earned(),u=(J(CANDY)||{}).used||0;return {e,u,left:Math.max(0,e-u)}}
+ function candyHTML(T,I){const c=candies(),l=boostLeft();return `<div class="xp-candy">${C.candy.icon}<div><b>Rare Candy × ${c.left}</b><span>${l?`Double ${U} is on: <b id="xp-boost-t">${mmss(l)}</b> left. `:""}Each one doubles every bit of ${U} you earn for 15 minutes, so use it right before you play. You get one for every Pokémon you master.</span></div>
+   ${c.left&&!I.max?`<button class="btn" id="xp-candy" type="button">${l?"Add 15 minutes":"Use one"}</button>`:""}</div>`}
+ function useCandy(){const c=candies(),T=tally(),I=info(T.total);if(!c.left||I.max)return;const cur=J(CANDY)||{};
+  try{si.call(localStorage,CANDY,JSON.stringify({used:(cur.used||0)+1,xp:+cur.xp||0,until:Math.max(Date.now(),cur.until||0)+BOOST}))}catch(e){}
+  try{window.SND&&SND.play(C.upSound)}catch(e){}paint(last||T.total);view();ticker()}
+ strip.onclick=()=>{S=null;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));view();scrollTo({top:0});try{window.SND&&SND.play("tab")}catch(e){}};
+ window.__xp={tally,info,check,view};
+ check(false);ticker();
 })();
 /* report a problem: flag a question from its answer, or report a bug from the footer */
 (()=>{if(typeof QBYID==="undefined"||!document.getElementById("syncBtn"))return;

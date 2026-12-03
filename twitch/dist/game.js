@@ -384,7 +384,7 @@ function syncView(){
     navigator.clipboard.writeText(code).then(()=>t.textContent="Copied").catch(()=>{const el=document.getElementById("sync-code");el.focus();el.select();t.textContent="Selected; press Ctrl/Cmd+C"})};
   document.getElementById("sync-load").onclick=()=>{const t=document.getElementById("sync-t2");
     try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("sync-paste").value.trim()))));
-      if(!o||!o.d)throw 0;let added=0;const PF="pokecatch:",MG={alog:"l",secrets:"u",ach:"u",eggcounts:"m",locker:"m",badgepts:"m",dex:"d"};
+      if(!o||!o.d)throw 0;let added=0;const PF="pokecatch:",MG={alog:"l",secrets:"u",ach:"u",eggcounts:"m",locker:"m",badgepts:"m",dex:"d",candy:"m"};
       for(const [k,v] of Object.entries(o.d)){if(!k.startsWith("pokecatch"))continue;const cur=localStorage.getItem(k);
         if(k===EKEY){const a=JSON.parse(cur||"{}"),b=JSON.parse(v||"{}");
           const m={best:Math.max(a.best||0,b.best||0),...((b.total||0)>(a.total||0)?{right:b.right||0,total:b.total||0}:{right:a.right||0,total:a.total||0})};
