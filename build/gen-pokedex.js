@@ -36,6 +36,12 @@ function pickWrong(answer, pool, n, seed) {
   for (const x of shuffle([...new Set(pool)], r)) { if (out.length >= n) break; if (x !== answer && !out.includes(x)) out.push(x); }
   return out.length === n ? out : null;
 }
+// Same as pickWrong, but skips options whose key matches one already picked (e.g. "Normal / Psychic" vs "Psychic / Normal").
+function pickWrongBy(answer, pool, n, seed, key) {
+  const r = rng(hash(seed)), out = [], seen = new Set([key(answer)]);
+  for (const x of shuffle([...new Set(pool)], r)) { if (out.length >= n) break; const k = key(x); if (x !== answer && !seen.has(k)) { seen.add(k); out.push(x); } }
+  return out.length === n ? out : null;
+}
 
 // ---------- how well known each Pokémon is (decides the tier) ----------
 const famousNames = `Pikachu Raichu Pichu Eevee Vaporeon Jolteon Flareon Espeon Umbreon Leafeon Glaceon Sylveon Mewtwo Mew Snorlax Gengar Charizard Blastoise Venusaur
@@ -92,7 +98,7 @@ for (const p of DEX) {
     const ans = typeStr(p);
     const norm = c => c.split(" / ").sort().join("/"), same = c => norm(c) === norm(ans);
     const share = allTypeCombos.filter(c => !same(c) && p.types.some(t => c.split(" / ").includes(T(t))));
-    const w = pickWrong(ans, share.length >= 6 ? share : allTypeCombos.filter(c => !same(c)), 3, "type" + p.id);
+    const w = pickWrongBy(ans, share.length >= 6 ? share : allTypeCombos.filter(c => !same(c)), 3, "type" + p.id, norm);
     add(grp, tierAt(3 - P), `What type is ${S}?`, ans, w, `${S} is ${an(typeWord(p))}-type Pokémon${p.types.length === 1 ? "" : " (dual type)"}.`, src, "type", p.id);
   }
   // Generation
