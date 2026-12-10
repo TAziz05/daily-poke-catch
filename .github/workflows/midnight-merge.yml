@@ -1,17 +1,22 @@
-# Publishes the "not-live-till-night" branch to "main" at midnight Eastern every night.
+# Publishes the "not-live-till-night" branch to "main" once a day, after midnight Eastern.
 # Change DEV_BRANCH below if your work branch has a different name.
 # This file must live on the main branch, in .github/workflows/.
+#
+# GitHub often starts scheduled runs late (sometimes many hours), so this doesn't depend on
+# the run starting near midnight. Every run releases whatever was on the dev branch by the most
+# recent midnight Eastern, and nothing pushed after that midnight. Extra runs through the day
+# are harmless: once that day's work is on main, they find nothing new.
 name: Midnight release
 
 on:
   schedule:
-    # GitHub schedules run on UTC time. These two cover midnight Eastern in both
-    # daylight time (04:00 UTC) and standard time (05:00 UTC); the check below
-    # makes sure only the one that lands at midnight actually merges.
-    - cron: "1 4 * * *"
-    - cron: "1 5 * * *"
-    - cron: "17 7 * * *"
-  workflow_dispatch:   # adds a "Run workflow" button to merge right now
+    - cron: "1 5 * * *"     # midnight Eastern (standard time)
+    - cron: "1 4 * * *"     # midnight Eastern (daylight time)
+    - cron: "17 7 * * *"    # backups through the day, in case GitHub skips or delays a run
+    - cron: "37 9 * * *"
+    - cron: "47 12 * * *"
+    - cron: "27 16 * * *"
+  workflow_dispatch:         # the "Run workflow" button releases everything on the dev branch right now
 
 permissions:
   contents: write
@@ -24,38 +29,30 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Only run at midnight Eastern
-        id: clock
-        run: |
-          HOUR=$(TZ=America/New_York date +%H)
-          echo "Eastern hour is $HOUR"
-          # GitHub often starts scheduled runs late (sometimes hours), so accept any
-          # run between midnight and noon Eastern. Running twice is harmless.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$((10#$HOUR))" -lt 12 ]; then
-            echo "go=yes" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=no" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@v4
-        if: steps.clock.outputs.go == 'yes'
         with:
           ref: main
           fetch-depth: 0
 
       - name: Merge the dev branch into main
-        if: steps.clock.outputs.go == 'yes'
         id: merge
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin "$DEV_BRANCH"
-          if [ "$(git rev-list --count main..origin/$DEV_BRANCH)" = "0" ]; then
-            echo "Nothing new on $DEV_BRANCH today."
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET=$(git rev-parse "origin/$DEV_BRANCH")
+          else
+            # the newest dev-branch commit made before the latest midnight Eastern
+            MIDNIGHT=$(TZ=America/New_York date -d "today 00:00" +%s)
+            TARGET=$(git rev-list -1 --before="$MIDNIGHT" "origin/$DEV_BRANCH")
+          fi
+          if [ -z "$TARGET" ] || git merge-base --is-ancestor "$TARGET" main; then
+            echo "Nothing new to release."
             echo "pushed=no" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git merge --no-edit "origin/$DEV_BRANCH" -m "Midnight release $(TZ=America/New_York date +%F)"
+          git merge --no-edit "$TARGET" -m "Midnight release $(TZ=America/New_York date +%F)"
           git push origin main
           echo "pushed=yes" >> "$GITHUB_OUTPUT"
 
