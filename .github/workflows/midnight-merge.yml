@@ -1,18 +1,18 @@
-# Publishes the "not-live-till-night" branch to "main" once a day, after midnight Eastern.
+# Publishes the "not-live-till-night" branch to "main" once a day, after midnight Mountain time.
 # Change DEV_BRANCH below if your work branch has a different name.
 # This file must live on the main branch, in .github/workflows/.
 #
 # GitHub often starts scheduled runs late (sometimes many hours), so this doesn't depend on
 # the run starting near midnight. Every run releases whatever was on the dev branch by the most
-# recent midnight Eastern, and nothing pushed after that midnight. Extra runs through the day
+# recent midnight Mountain time, and nothing pushed after that midnight. Extra runs through the day
 # are harmless: once that day's work is on main, they find nothing new.
 name: Midnight release
 
 on:
   schedule:
-    - cron: "1 5 * * *"     # midnight Eastern (standard time)
-    - cron: "1 4 * * *"     # midnight Eastern (daylight time)
-    - cron: "17 7 * * *"    # backups through the day, in case GitHub skips or delays a run
+    - cron: "1 7 * * *"     # midnight Mountain (standard time)
+    - cron: "1 6 * * *"     # midnight Mountain (daylight time)
+    - cron: "17 8 * * *"    # backups through the day, in case GitHub skips or delays a run
     - cron: "37 9 * * *"
     - cron: "47 12 * * *"
     - cron: "27 16 * * *"
@@ -43,8 +43,8 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TARGET=$(git rev-parse "origin/$DEV_BRANCH")
           else
-            # the newest dev-branch commit made before the latest midnight Eastern
-            MIDNIGHT=$(TZ=America/New_York date -d "today 00:00" +%s)
+            # the newest dev-branch commit made before the latest midnight Mountain time
+            MIDNIGHT=$(TZ=America/Denver date -d "today 00:00" +%s)
             TARGET=$(git rev-list -1 --before="$MIDNIGHT" "origin/$DEV_BRANCH")
           fi
           if [ -z "$TARGET" ] || git merge-base --is-ancestor "$TARGET" main; then
@@ -52,7 +52,7 @@ jobs:
             echo "pushed=no" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git merge --no-edit "$TARGET" -m "Midnight release $(TZ=America/New_York date +%F)"
+          git merge --no-edit "$TARGET" -m "Midnight release $(TZ=America/Denver date +%F)"
           git push origin main
           echo "pushed=yes" >> "$GITHUB_OUTPUT"
 
